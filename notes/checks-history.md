@@ -159,3 +159,14 @@ Deployment is GitHub Pages from `main`/`docs`. All paths are relative, so it
 works from a subpath. Bump **both** `VERSION`s (`sw.js` and `js/version.js`)
 when shipping changes or the phone will keep the old build — and Settings will
 tell you which one you forgot.
+
+
+### Match (v30)
+
+`tools/checks/match.js`, ported from Deb-o-lingo's: the six squares are still
+six and the strip is there; a round is six pairs, Read by default; picking and
+matching a Spanish card asks a recording fake Azure for it; ten pairs and
+Listen are remembered; every Spanish card is a speaker until matched; a miss
+sets no best and a clean round sets a best for its own kind; no attempt is
+written; going home clears the round and the strip counts the pairs. Without
+a key, a saved Listen deals a read round and Listen is disabled.

@@ -1,7 +1,7 @@
 // The home tiles and the path: units, sections, lessons, and the nodes at the end of the course.
 
 import { COURSE, LESSONS, lessonById } from "./content.js";
-import { library, settings, progress, ABOUT_DECK, QUICK_DECK, WORDS_DECK } from "./store.js";
+import { library, settings, progress, matchTally, ABOUT_DECK, QUICK_DECK, WORDS_DECK } from "./store.js";
 import {
   COG_SVG, STAR_SVG, esc, flameSVG, homeLink, parrotSVG, shuffle, state, stopEverything, toast, view,
 } from "./core.js";
@@ -262,6 +262,7 @@ export function renderPath(section = null) {
              <div class="bubble">${esc(greeting)}</div>
            </div>
 
+           ${matchStrip()}
            ${tiles()}`
     }
 
@@ -368,6 +369,26 @@ export function renderPath(section = null) {
      wide button across the foot of the grid, on the argument that the whole
      library outranks a slice of it; five squares and a strip read worse than
      six squares, and the argument was never strong. */
+  /* Match, the pairs game ported from Deb-o-lingo. A strip under the parrot
+     rather than a seventh square: six squares fill their grid and a seventh
+     would hang off the end, and a strip reads as what it is — a game beside
+     the course, not a part of it. Gold, the colour of the match pills. It
+     carries `data-open-match`, handled by the delegated listener in app.js. */
+  function matchStrip() {
+    const total = matchTally.total;
+    return `
+      <button class="match-strip" data-open-match="1" aria-label="Match: pair the Spanish with the English">
+        <span class="match-strip-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="7" height="14" rx="2"/><rect x="14" y="5" width="7" height="14" rx="2"/><path d="M10 12h4"/></svg></span>
+        <span class="match-strip-main">
+          <span class="match-strip-title">Match</span>
+          <span class="match-strip-sub">${
+            total ? `${total} pair${total === 1 ? "" : "s"} matched` : "Pair the Spanish with the English"
+          }</span>
+        </span>
+        <span class="match-strip-go">Play ›</span>
+      </button>`;
+  }
+
   function tiles() {
     const about = library.ownPhrases().filter((p) => p.deck === ABOUT_DECK && p.text.trim()).length;
     const count = (id) => {

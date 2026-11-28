@@ -52,6 +52,11 @@ A few things worth knowing:
   Tomorrow it'll be in Repaso.
 - **Repaso** (the dumbbell at the bottom of the path) mixes up everything —
   the whole course plus your own cards.
+- **Match** (the gold strip under the parrot) is a game for a change: Spanish
+  down one side, English down the other, tap a pair. Each Spanish card says
+  itself as you pick it. **Listen** hides the Spanish so you go by ear, and
+  6 / 8 / 10 sets how many pairs. It's just for fun — nothing is scored and
+  the flame doesn't move.
 - **Star anything.** Tap the star on a phrase and it gathers into a Favourites
   node next to Repaso, for the handful that keep tripping you up.
 - **Palabras — words with a picture nailed to them.** The purple unit near the

@@ -24,6 +24,7 @@ const KEYS = {
   notes: "mumolingo.notes",
   replies: "mumolingo.replies",
   aboutMe: "mumolingo.aboutMe",
+  match: "mumolingo.match",
 };
 
 // The fields an edit can touch. Course phrases are code, so editing one is
@@ -671,6 +672,8 @@ export const library = {
         // were made out of: restore a backup without it and the assistant
         // starts the life story over, asking what it has already been told.
         aboutMe: aboutMe.turns,
+        // Match's tallies: pairs, rounds, clean rounds and the best times.
+        match: matchTally.data(),
       },
       null,
       2
@@ -696,6 +699,8 @@ export const library = {
     this.saveNotes();
     this.saveReplies();
     aboutMe.replace(Array.isArray(parsed.aboutMe) ? parsed.aboutMe : []);
+    // Backups from before Match have no tallies; keep what is here then.
+    if (parsed.match && typeof parsed.match === "object") matchTally.replace(parsed.match);
     if (parsed.progress) {
       progress.lessons = parsed.progress.lessons ?? {};
       progress.streak = parsed.progress.streak ?? { count: 0, lastDay: null };
@@ -753,6 +758,66 @@ export const aboutMe = {
   /** Has Mum actually said anything, as opposed to just been asked? */
   get answered() {
     return this.turns.some((turn) => turn.role === "learner");
+  },
+};
+
+// -------------------------------------------------------------------- match
+//
+/* Match's lifetime tallies, to be beaten rather than won: pairs matched,
+   rounds, clean rounds, and the best clean time for each kind of round
+   (`bests`, keyed "read-6", "listen-10"…), since a ten-pair listening round
+   is no race against a six-pair read one. Deb-o-lingo keeps the same numbers
+   inside her prizes; this app has no prizes, so they stand alone, as in
+   Xerra's `matchTally`. A round writes no attempt — see match.js. */
+
+export const matchTally = {
+  total: 0,
+  rounds: 0,
+  perfect: 0,
+  bests: {},
+
+  load() {
+    this.replace(readJSON(KEYS.match, {}), false);
+  },
+
+  data() {
+    return { total: this.total, rounds: this.rounds, perfect: this.perfect, bests: this.bests };
+  },
+
+  save() {
+    writeJSON(KEYS.match, this.data());
+  },
+
+  replace(data, save = true) {
+    const d = data && typeof data === "object" ? data : {};
+    this.total = Number(d.total) || 0;
+    this.rounds = Number(d.rounds) || 0;
+    this.perfect = Number(d.perfect) || 0;
+    this.bests = Object.fromEntries(
+      Object.entries(d.bests && typeof d.bests === "object" ? d.bests : {}).filter(([, v]) => typeof v === "number")
+    );
+    if (save) this.save();
+  },
+
+  /** One pair matched. */
+  recordPair() {
+    this.total += 1;
+    this.save();
+  },
+
+  /** A round finished: how clean it was and how long it took. */
+  recordRound({ misses, seconds, mode }) {
+    this.rounds += 1;
+    if (!misses) {
+      this.perfect += 1;
+      if (this.bests[mode] == null || seconds < this.bests[mode]) this.bests[mode] = seconds;
+    }
+    this.save();
+  },
+
+  /** The best clean time for one kind of round, or null. */
+  bestFor(mode) {
+    return this.bests[mode] ?? null;
   },
 };
 
@@ -835,6 +900,10 @@ const DEFAULT_SETTINGS = {
   showTranslationUpFront: true,
   recallMode: true,
   aspectGate: true,
+  // Match: how many pairs a round, and whether the Spanish is read or only
+  // heard. See `startMatch`.
+  matchPairs: 6,
+  matchListen: false,
 };
 
 export const settings = {
