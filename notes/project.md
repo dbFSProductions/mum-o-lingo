@@ -118,6 +118,10 @@ scripts it names. **Don't undo either one for "fewer requests."**
 
 ### Where the three forks still differ
 
+- **Match has no medals here.** Deb-o-lingo's Match feeds her prizes; this
+  app has none, so its tallies stand alone in `matchTally` (v30), as Xerra's
+  do. See `notes/home-and-navigation.md`.
+
 Nothing is waiting to be ported now. What's left is deliberate:
 
 - **The composer's dictate buttons.** Xerra has them; here they are gone,

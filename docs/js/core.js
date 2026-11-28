@@ -64,6 +64,10 @@ export const state = {
   loadingModel: false,
   scoringNow: false,
   levelTimer: null,
+
+  /* A round of Match — see `startMatch`. Null outside the game. */
+  match: null,
+  matchTimer: null,
   banner: null, // { kind: great|ok|retry|neutral, score }
 };
 
@@ -233,6 +237,8 @@ export function stopEverything() {
   if (state.recorder.isRecording) state.recorder.cancel();
   clearInterval(state.levelTimer);
   state.levelTimer = null;
+  clearInterval(state.matchTimer);
+  state.matchTimer = null;
 }
 
 /* Said when the device has no voice it will actually use. It names the fix,

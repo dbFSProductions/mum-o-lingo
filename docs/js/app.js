@@ -7,11 +7,12 @@
 // Nothing is locked. Every node is open from the first launch — the ticks and
 // the streak record what Mum has done, they don't gate what she may do next.
 
-import { library, settings, progress, aboutMe } from "./store.js";
+import { library, settings, progress, aboutMe, matchTally } from "./store.js";
 import { state, stopEverything, view } from "./core.js";
 import { renderAbout } from "./about.js";
 import { renderAdd, renderAddWord } from "./add.js";
 import { renderComplete, renderDrill } from "./drill.js";
+import { renderMatch, startMatch } from "./match.js";
 import { renderPath } from "./path.js";
 import { renderPhrases } from "./phrases.js";
 import { renderQuick } from "./quick.js";
@@ -33,11 +34,13 @@ function goHome() {
   state.stage = "path";
   state.lesson = null;
   state.section = null;
+  state.match = null;
   render();
 }
 
 view.addEventListener("click", (event) => {
   if (event.target.closest("[data-go-home]")) return goHome();
+  if (event.target.closest("[data-open-match]")) return startMatch();
   if (event.target.closest("[data-open-settings]")) {
     stopEverything();
     state.tab = "settings";
@@ -77,6 +80,7 @@ export function render() {
     if (state.section === "quick") return renderQuick();
     return renderPath(state.section);
   }
+  if (state.tab === "match") return renderMatch();
   if (state.tab === "add") return renderAdd();
   if (state.tab === "add-word") return renderAddWord();
   return renderSettings();
@@ -88,6 +92,7 @@ settings.load();
 library.load();
 progress.load();
 aboutMe.load();
+matchTally.load();
 state.showTranslation = settings.showTranslationUpFront;
 render();
 

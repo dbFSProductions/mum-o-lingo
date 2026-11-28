@@ -6,7 +6,7 @@
 
 // Bumped with VERSION in js/version.js — Settings shows the two side by side,
 // so forgetting one of them shows up as two different numbers on screen.
-const VERSION = "mumolingo-v29";
+const VERSION = "mumolingo-v30";
 const SHELL = [
   "./",
   "./index.html",
@@ -18,6 +18,7 @@ const SHELL = [
   "./js/ask.js",
   "./js/core.js",
   "./js/drill.js",
+  "./js/match.js",
   "./js/path.js",
   "./js/phrases.js",
   "./js/pictures.js",
@@ -44,8 +45,14 @@ const SHELL = [
    next to the old app.js — and cache-first then serves that mix until the
    next version bump, which no amount of reloading fixes. `reload` bypasses the
    HTTP cache, so a version's cache is all of one version. Xerra was bitten by
-   this for real; don't undo it for "fewer requests". */
-const fromNetwork = (url) => new Request(url, { cache: "reload" });
+   this for real; don't undo it for "fewer requests".
+
+   And each is fetched as `url?v=VERSION`, so no cache between the phone and
+   Pages can answer with an older copy either: Deb-o-lingo's Match reached her
+   phone as new scripts beside an old stylesheet, which `reload` alone had not
+   prevented. Every lookup below uses `ignoreSearch`, so `app.css` still finds
+   `app.css?v=…`. */
+const fromNetwork = (url) => new Request(`${url}?v=${VERSION}`, { cache: "reload" });
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -87,7 +94,7 @@ self.addEventListener("fetch", (event) => {
           }
           return response;
         })
-        .catch(() => caches.match(request, { ignoreSearch: true }).then((cached) => cached || caches.match("./index.html")))
+        .catch(() => caches.match(request, { ignoreSearch: true }).then((cached) => cached || caches.match("./index.html", { ignoreSearch: true })))
     );
     return;
   }

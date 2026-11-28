@@ -123,3 +123,36 @@ The Phrases page carries *Add a card*; there is no Add destination of its own
 any more. Palabras and El pasado offer nothing to add, because in this fork they
 are course content — unlike Xerra, where Vocab is decks you can file into and
 therefore has an *Add a word*.
+
+## Match, and its strip on the home page (v30)
+
+Ported from Deb-o-lingo's Match (her v64–v65, with Xerra's v132 fix to the
+best-time line), machinery only. Asked for as *"add the match game to
+mum-o-lingo"*.
+
+- **A strip, not a seventh square.** Six squares fill their grid and a
+  seventh would hang off the end. `matchStrip` in path.js prints it between
+  the parrot and the squares: white with a gold stripe, Deb's strip shape. It
+  carries `data-open-match`, handled by the delegated listener in app.js.
+- **`state.tab === "match"`** is the page, as in Deb-o-lingo, with
+  `state.match` the round in play. `goHome` clears it and `stopEverything`
+  stops its clock.
+- **It is a game and not a drill.** No attempt is written, so a round moves
+  neither level two nor the streak (the streak is lessons).
+- **Her prizes did not come with it**: this app has none. The tallies did,
+  in `matchTally` in store.js (`mumolingo.match`): pairs, rounds, clean
+  rounds, and a best clean time per kind of round (`bests`, keyed `read-6`,
+  `listen-10`…). They ride in export/import; a backup without them leaves
+  the tallies as they are.
+- **Everything else is Deb's**: six pairs from every drillable card, never two
+  with the same Spanish or the same English; Read / Listen and 6 / 8 / 10 as
+  pills, kept in `settings.matchListen` and `settings.matchPairs`, a change
+  dealing a fresh round; Listen needs the Azure key and is disabled without
+  it; a Spanish card is said when picked and again when matched, Azure only,
+  and is a Listen button once matched.
+- **The service worker precaches `url?v=VERSION`**, Deb's v64 fix: her Match
+  pills reached her phone unstyled, new scripts beside an old `app.css`.
+  Every lookup already used `ignoreSearch`; the offline fallback to
+  `./index.html` does now too.
+
+Asserted in `tools/checks/match.js`.
