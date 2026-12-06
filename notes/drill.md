@@ -109,3 +109,42 @@ rule is the shape it should take, not a special case bolted onto this.
 
 Xerra has the same feature in the same shape — same constants, same flags, same
 `mode` values. Keep them in step.
+
+---
+
+## The phrase score: words by their sounds, the melody only costs (v32)
+
+Ported from Deb-o-lingo's v76 and v77, where the long argument is. In short:
+
+- **The score was the weakest word.** In Deb-o-lingo one stubborn sound
+  failed the whole card every time and she was disheartened.
+- **Averaging Azure's word scores instead let a broad English accent
+  through** at 90 and more: Azure's *word* score is far kinder than the
+  *sounds* inside it. In a guiri *Un vaso de agua, por favor* the words
+  scored 94–100 over sounds as low as 11, 28 and 31.
+- So `attemptScore` (store.js): **each word is the mean of its sounds**
+  (`wordScore`; Azure's word score only when it gave none; omitted 0;
+  inserted words left out); **the phrase is the mean of its words**; and
+  **the melody can only cost** — under 60 (`MELODY_FREE`) it takes a fifth
+  of the shortfall, at most twelve, and never counts on a take with no words
+  heard. The melody is `attempt.intonation`, from `intonationScore` in
+  score.js: the correlation of the two pitch lines, each in semitones from
+  its own speaker's median and cut to its voiced span. It is too noisy to
+  give credit (best efforts read 49–100 on real takes), so it only costs.
+- Chips are coloured, and the weakest word is chosen, by `wordScore`. The
+  weakest word is named only under 90; a tie names every word on the
+  minimum, or none past three. Each named word has a button to hear it on
+  its own, and a chip's sounds box has the word and *Slow* (from Xerra).
+- Level two reads the new score; `RECALL_PASS` (75) and the bands
+  (90 / 75) are unchanged. Every attempt in the history is re-read this way.
+
+Tested against real takes of eight café phrases said three ways on one
+phone (best effort, a UK guiri accent, an American impression): best effort
+mean 92, guiri 57 and all under 75, impression 41.
+`tools/checks/score-accents.js` holds the score to that, from
+`tools/checks/fixtures/accent-takes.json` (scores only — no audio, no text).
+`phrase-score.js` covers the sums and the melody on synthetic tunes;
+`word-say.js` presses the play buttons. One speaker, one evening; the
+learner's own best will sit wherever it sits.
+
+Xerra keeps the weakest word.

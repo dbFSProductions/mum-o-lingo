@@ -932,6 +932,25 @@ canvas { width: 100%; display: block; }
 .chip.ok { background: color-mix(in srgb, var(--gold) 30%, transparent); }
 .chip.bad { background: color-mix(in srgb, var(--red) 24%, transparent); }
 .phoneme-box { background: var(--surface-2); border-radius: 10px; padding: 10px; margin-top: 9px; }
+/* Hear one word: a pill with a play glyph, under the dial beside the weakest
+   word and in a chip's sounds box. From Xerra. */
+.word-say { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.say-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.say-word svg { width: 11px; height: 11px; fill: currentColor; }
+.say-word.busy { color: var(--green); border-color: var(--green); }
 .phoneme { display: inline-flex; flex-direction: column; align-items: center; padding: 4px 7px; }
 .phoneme code { font-size: 0.8rem; }
 .phoneme span { font-size: 0.68rem; font-variant-numeric: tabular-nums; }
