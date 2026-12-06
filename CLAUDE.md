@@ -205,6 +205,8 @@ dependency); `run.sh` sets `NODE_PATH` to the global npm root.
 - `match.js` plays Match: Read and Listen, the pair sizes, the tallies, the
   strip — against a fake Azure that writes down what it was asked to say. Run it after every change: a missing import
   shows up here.
+- `pitch-quiet.js`: a quiet take still draws the blue intonation line
+  (a fake microphone playing a synthetic phrase).
 - `lib.js` has the helpers: `open()` (a fresh phone-sized page, service worker
   blocked, settings seeded under `mumolingo.settings`), `stubWorker()` (answer
   the card assistant), `fakeAzure` (a stand-in Speech SDK), `toneWav()`,
@@ -260,7 +262,7 @@ state below changed, update this one.
 
 ## State
 
-- **v30 / `mumolingo-v30`** — `js/version.js` first, `sw.js` second.
+- **v31 / `mumolingo-v31`** — `js/version.js` first, `sw.js` second.
 - Home is the Match strip, then six tiles: Practice, Words, Sobre mí, Quick,
   The Past, All Phrases; plus the streak and the cog.
 - The course is five units behind Practice (Saludos, El cava, El restaurante,
@@ -273,5 +275,8 @@ state below changed, update this one.
 - v30: Match, the pairs game, ported from Deb-o-lingo without her prizes;
   a strip on the home page. The service worker precaches `url?v=VERSION`.
   `notes/home-and-navigation.md`.
+- v31: the blue intonation line draws on quiet takes — the pitch
+  tracker's loudness gate is relative to the clip, not fixed. From Xerra's
+  v152. `notes/audio.md`.
 - Not here, though Deb-o-lingo has them: Review, quiet mode, Prizes,
   Stories. Not built anywhere: "Say it your way". `notes/project.md`.
