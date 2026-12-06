@@ -136,17 +136,22 @@ A few things worth knowing:
 The score comes from Azure's pronunciation assessment — the same speech
 recognition tech call centres use, pointed at your Spanish.
 
-**The number is your weakest word, not your average.** Azure will happily hand
-back 93 for a phrase with one word mangled in the middle of it, because all of
-its own scores are averages — and the man behind the counter doesn't average
-you, he hears the word you got wrong. So the big number is the lowest word in
-the phrase, and a word that didn't come out at all counts as zero. It says
-underneath which word it was.
+**The number is the whole phrase.** Azure scores every *sound* in every word;
+each word is the average of its sounds, and the number is the average of
+your words. A word that didn't come out at all counts as zero. It is built
+from the sounds because Azure's own word scores are kind enough to let a
+strong English accent through at 90 and more — its sounds are not.
 
-That makes it a harder number than it looks: **90 means every single word
-cleared 90**, and 75 means every word cleared 75. Azure's own averages are
-still there in small print beside the dial if you want to see the flattering
-version. Tap a tinted word for the *sounds* inside it.
+Your **melody** — how closely your voice rises and falls where the native
+speaker's does — can only cost you, never add: a tune clearly unlike the
+model's (*Melody* under 60) takes a few points off, at most twelve. It is the
+shape that counts, not how high or low your voice is. Under the dial, *Words*
+and *Melody* are the two halves, and the line beneath names your weakest
+word — the one to work on — with a button to hear it on its own. Tap a
+tinted word for the *sounds* inside it, and to hear it at either speed.
+
+90 is really good; 75 is understandable, and four goes at 75 or more turn a
+card into a memory question.
 
 The waveforms underneath show rhythm: if your bar is much longer than the
 model's, you're leaving gaps between words that Spanish doesn't have.

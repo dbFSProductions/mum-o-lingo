@@ -13,10 +13,9 @@ const toastEl = document.getElementById("toast");
 
 export const player = new Player();
 
-/* Bands over the weakest word in the attempt, not over any of Azure's
-   aggregates — see `attemptScore` in store.js. They read low and they are not:
-   PASS_GREAT means *every word in the phrase* cleared 90, which is meant to be
-   hard. Xerra's GOOD/OK are the same two numbers; keep them in step. */
+/* Bands over the phrase score — each word by its sounds, the mean of the
+   words, a poor melody costing a little; see `attemptScore` in store.js.
+   Until v76 they were over the weakest word; the numbers stayed. */
 export const PASS_GREAT = 90;
 export const PASS_OK = 75;
 
@@ -183,7 +182,7 @@ export function armDelete(button, armedLabel, onConfirm) {
    text if there is a key and the browser voice if there isn't. The busy flag
    is on the button rather than shared, because several of these sit on one
    screen at once. */
-export async function sayAloud(button, text, failed = "Couldn't play that.") {
+export async function sayAloud(button, text, failed = "Couldn't play that.", { rate = 1 } = {}) {
   if (!text.trim()) return;
   player.stop();
   browserSpeech.stop();
@@ -192,8 +191,8 @@ export async function sayAloud(button, text, failed = "Couldn't play that.") {
   button.classList.add("busy");
   try {
     const blob = await speech.modelAudio({ text, language: COURSE_LANGUAGE }, settings);
-    if (blob) await player.play(blob);
-    else if (browserSpeech.available(COURSE_LANGUAGE)) browserSpeech.speak(text, COURSE_LANGUAGE, { onSilent: noVoice });
+    if (blob) await player.play(blob, { rate });
+    else if (browserSpeech.available(COURSE_LANGUAGE)) browserSpeech.speak(text, COURSE_LANGUAGE, { rate, onSilent: noVoice });
     else noVoice();
   } catch {
     toast(failed);
@@ -293,3 +292,6 @@ export function parrotSVG(size = 80) {
 export function flameSVG() {
   return `<svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1 4-3 5.5-3 9a3.6 3.6 0 0 0 .4 1.7C7.6 12 7 10.6 7 10.6 5.6 12.4 5 14.2 5 15.7 5 19.7 8.1 22 12 22s7-2.3 7-6.3c0-4.9-5.2-7-7-13.7z"/></svg>`;
 }
+
+/* A play glyph, for the hear-one-word buttons on the score card. */
+export const PLAY_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>`;

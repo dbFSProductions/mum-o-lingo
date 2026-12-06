@@ -16,7 +16,7 @@ import { cardChatPanel, chatContext, notesBlock } from "./ask.js";
 import { editPhrase } from "./phrases.js";
 import { pictureBlock, wirePicture } from "./pictures.js";
 import { fetchReplies, repliesBlock, wireReplies } from "./replies.js";
-import { drawCanvases, renderComparison, wireComparison } from "./score.js";
+import { drawCanvases, intonationScore, renderComparison, wireComparison } from "./score.js";
 
 export function startLesson(lesson) {
   stopEverything();
@@ -522,7 +522,7 @@ function renderBanner() {
     ok: {
       cls: "ok",
       head: "¡Bien!",
-      sub: "Solid. The tinted words above could use another listen — tap Listen again to compare.",
+      sub: "Solid. Tap Listen again, then You, and listen for what's different — the words or the tune.",
     },
     retry: {
       cls: "retry",
@@ -679,6 +679,11 @@ async function handleRecording({ blob, duration }) {
   if (state.attempt?.id !== attempt.id) return;
   if (result) {
     Object.assign(attempt, result);
+    // The melody, against the model she heard: under 60 it costs a little
+    // (`attemptScore`). Null
+    // when either clip had too little voiced sound, or there was no model
+    // to compare with; the score is then the words alone.
+    attempt.intonation = intonationScore(state.modelAnalysis?.pitch, state.attemptAnalysis?.pitch);
     library.updateAttempt(attempt);
     state.attempt = attempt;
     const score = attemptScore(attempt);

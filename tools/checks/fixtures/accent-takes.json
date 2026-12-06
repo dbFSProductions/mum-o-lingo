@@ -1,0 +1,1728 @@
+{
+ "about": "Real Azure scores (es-ES) from one phone, 2026-12-06: eight caf\u00e9 phrases from the course, each said three ways. Word and sound scores and the melody only; no audio, no transcripts.",
+ "takes": [
+  {
+   "phraseID": "cafe-2-1",
+   "said": "best effort",
+   "intonation": 98,
+   "accuracy": 99,
+   "overall": 99.4,
+   "words": [
+    {
+     "word": "Un",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "vaso",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "de",
+     "score": 98,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 96
+      },
+      {
+       "score": 97
+      }
+     ]
+    },
+    {
+     "word": "agua",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "por",
+     "score": 98,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 98
+      },
+      {
+       "score": 98
+      },
+      {
+       "score": 98
+      }
+     ]
+    },
+    {
+     "word": "favor",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-2-1",
+   "said": "uk guiri",
+   "intonation": 68,
+   "accuracy": 97,
+   "overall": 85.6,
+   "words": [
+    {
+     "word": "Un",
+     "score": 96,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 28
+      },
+      {
+       "score": 32
+      }
+     ]
+    },
+    {
+     "word": "vaso",
+     "score": 94,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 74
+      },
+      {
+       "score": 75
+      },
+      {
+       "score": 41
+      },
+      {
+       "score": 11
+      }
+     ]
+    },
+    {
+     "word": "de",
+     "score": 94,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 40
+      },
+      {
+       "score": 40
+      }
+     ]
+    },
+    {
+     "word": "agua",
+     "score": 98,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 67
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 46
+      }
+     ]
+    },
+    {
+     "word": "por",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "favor",
+     "score": 98,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 93
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 31
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-2-1",
+   "said": "american impression",
+   "intonation": 100,
+   "accuracy": 20,
+   "overall": 26.8,
+   "words": [
+    {
+     "word": "Un",
+     "score": 96,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 42
+      },
+      {
+       "score": 80
+      }
+     ]
+    },
+    {
+     "word": "vaso",
+     "score": 17,
+     "errorType": "Mispronunciation",
+     "phonemes": [
+      {
+       "score": 94
+      },
+      {
+       "score": 22
+      },
+      {
+       "score": 0
+      },
+      {
+       "score": 0
+      }
+     ]
+    },
+    {
+     "word": "de",
+     "score": null,
+     "errorType": "Omission",
+     "phonemes": []
+    },
+    {
+     "word": "agua",
+     "score": 10,
+     "errorType": "Mispronunciation",
+     "phonemes": [
+      {
+       "score": 0
+      },
+      {
+       "score": 0
+      },
+      {
+       "score": 27
+      },
+      {
+       "score": 97
+      }
+     ]
+    },
+    {
+     "word": "vaso",
+     "score": 29,
+     "errorType": "Insertion",
+     "phonemes": [
+      {
+       "score": 0
+      },
+      {
+       "score": 0
+      },
+      {
+       "score": 0
+      },
+      {
+       "score": 0
+      }
+     ]
+    },
+    {
+     "word": "por",
+     "score": null,
+     "errorType": "Omission",
+     "phonemes": []
+    },
+    {
+     "word": "favor",
+     "score": null,
+     "errorType": "Omission",
+     "phonemes": []
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-2-2",
+   "said": "best effort",
+   "intonation": 49,
+   "accuracy": 99,
+   "overall": 89,
+   "words": [
+    {
+     "word": "Agua",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "con",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "gas",
+     "score": 96,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 74
+      }
+     ]
+    },
+    {
+     "word": "sin",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "gas",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-2-3",
+   "said": "best effort",
+   "intonation": 75,
+   "accuracy": 96,
+   "overall": 87.8,
+   "words": [
+    {
+     "word": "Una",
+     "score": 90,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 27
+      },
+      {
+       "score": 88
+      },
+      {
+       "score": 71
+      }
+     ]
+    },
+    {
+     "word": "copa",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "de",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "vino",
+     "score": 98,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 34
+      },
+      {
+       "score": 86
+      },
+      {
+       "score": 46
+      },
+      {
+       "score": 25
+      }
+     ]
+    },
+    {
+     "word": "tinto",
+     "score": 92,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 77
+      },
+      {
+       "score": 97
+      },
+      {
+       "score": 59
+      },
+      {
+       "score": 29
+      },
+      {
+       "score": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-1-1",
+   "said": "best effort",
+   "intonation": 100,
+   "accuracy": 100,
+   "overall": 100,
+   "words": [
+    {
+     "word": "Un",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "caf\u00e9",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "con",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "leche",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "por",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "favor",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-1-1",
+   "said": "uk guiri",
+   "intonation": 54,
+   "accuracy": 80,
+   "overall": 83.4,
+   "words": [
+    {
+     "word": "Un",
+     "score": 94,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 40
+      },
+      {
+       "score": 42
+      }
+     ]
+    },
+    {
+     "word": "caf\u00e9",
+     "score": 25,
+     "errorType": "Mispronunciation",
+     "phonemes": [
+      {
+       "score": 23
+      },
+      {
+       "score": 30
+      },
+      {
+       "score": 28
+      },
+      {
+       "score": 19
+      }
+     ]
+    },
+    {
+     "word": "con",
+     "score": 98,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 63
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "leche",
+     "score": 65,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 54
+      }
+     ]
+    },
+    {
+     "word": "por",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "favor",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-1-1",
+   "said": "american impression",
+   "intonation": 0,
+   "accuracy": 70,
+   "overall": 73.8,
+   "words": [
+    {
+     "word": "Un",
+     "score": null,
+     "errorType": "Omission",
+     "phonemes": []
+    },
+    {
+     "word": "caf\u00e9",
+     "score": 26,
+     "errorType": "Mispronunciation",
+     "phonemes": [
+      {
+       "score": 16
+      },
+      {
+       "score": 15
+      },
+      {
+       "score": 34
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "con",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "leche",
+     "score": 96,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 81
+      }
+     ]
+    },
+    {
+     "word": "por",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "favor",
+     "score": 96,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 95
+      },
+      {
+       "score": 95
+      },
+      {
+       "score": 32
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-1-2",
+   "said": "best effort",
+   "intonation": 100,
+   "accuracy": 81,
+   "overall": 81.2,
+   "words": [
+    {
+     "word": "Un",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "cortado",
+     "score": 88,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 91
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 69
+      },
+      {
+       "score": 60
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "por",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "favor",
+     "score": 35,
+     "errorType": "Mispronunciation",
+     "phonemes": [
+      {
+       "score": 3
+      },
+      {
+       "score": 24
+      },
+      {
+       "score": 47
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 42
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-1-2",
+   "said": "uk guiri",
+   "intonation": 65,
+   "accuracy": 94,
+   "overall": 95.6,
+   "words": [
+    {
+     "word": "Un",
+     "score": 94,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 41
+      },
+      {
+       "score": 51
+      }
+     ]
+    },
+    {
+     "word": "cortado",
+     "score": 80,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 74
+      },
+      {
+       "score": 77
+      },
+      {
+       "score": 60
+      },
+      {
+       "score": 40
+      },
+      {
+       "score": 37
+      },
+      {
+       "score": 25
+      },
+      {
+       "score": 22
+      }
+     ]
+    },
+    {
+     "word": "por",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "favor",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-1-3",
+   "said": "best effort",
+   "intonation": 100,
+   "accuracy": 99,
+   "overall": 99.4,
+   "words": [
+    {
+     "word": "Un",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "caf\u00e9",
+     "score": 98,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 80
+      },
+      {
+       "score": 57
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "solo",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-1-3",
+   "said": "uk guiri",
+   "intonation": 72,
+   "accuracy": 23,
+   "overall": 11.2,
+   "words": [
+    {
+     "word": "Un",
+     "score": 70,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 31
+      },
+      {
+       "score": 44
+      }
+     ]
+    },
+    {
+     "word": "caf\u00e9",
+     "score": null,
+     "errorType": "Omission",
+     "phonemes": []
+    },
+    {
+     "word": "solo",
+     "score": null,
+     "errorType": "Omission",
+     "phonemes": []
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-1-3",
+   "said": "american impression",
+   "intonation": 0,
+   "accuracy": 0,
+   "overall": 0,
+   "words": [
+    {
+     "word": "Un",
+     "score": null,
+     "errorType": "Omission",
+     "phonemes": []
+    },
+    {
+     "word": "caf\u00e9",
+     "score": null,
+     "errorType": "Omission",
+     "phonemes": []
+    },
+    {
+     "word": "solo",
+     "score": null,
+     "errorType": "Omission",
+     "phonemes": []
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-1-4",
+   "said": "best effort",
+   "intonation": 89,
+   "accuracy": 86,
+   "overall": 82.2,
+   "words": [
+    {
+     "word": "Me",
+     "score": 98,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 93
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "pone",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "un",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "descafeinado",
+     "score": 44,
+     "errorType": "Mispronunciation",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 51
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 56
+      },
+      {
+       "score": 33
+      },
+      {
+       "score": 19
+      },
+      {
+       "score": 19
+      },
+      {
+       "score": 21
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 56
+      },
+      {
+       "score": 39
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-1-4",
+   "said": "uk guiri",
+   "intonation": 42,
+   "accuracy": 82,
+   "overall": 79.6,
+   "words": [
+    {
+     "word": "Me",
+     "score": 92,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 79
+      },
+      {
+       "score": 40
+      }
+     ]
+    },
+    {
+     "word": "pone",
+     "score": 90,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 16
+      },
+      {
+       "score": 84
+      },
+      {
+       "score": 23
+      },
+      {
+       "score": 0
+      }
+     ]
+    },
+    {
+     "word": "un",
+     "score": 98,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 62
+      },
+      {
+       "score": 95
+      }
+     ]
+    },
+    {
+     "word": "descafeinado",
+     "score": 47,
+     "errorType": "Mispronunciation",
+     "phonemes": [
+      {
+       "score": 46
+      },
+      {
+       "score": 52
+      },
+      {
+       "score": 43
+      },
+      {
+       "score": 49
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 52
+      },
+      {
+       "score": 26
+      },
+      {
+       "score": 28
+      },
+      {
+       "score": 33
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 38
+      },
+      {
+       "score": 25
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-1-4",
+   "said": "american impression",
+   "intonation": 0,
+   "accuracy": 55,
+   "overall": 55.8,
+   "words": [
+    {
+     "word": "Me",
+     "score": 82,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 70
+      },
+      {
+       "score": 52
+      }
+     ]
+    },
+    {
+     "word": "pone",
+     "score": 5,
+     "errorType": "Mispronunciation",
+     "phonemes": [
+      {
+       "score": 41
+      },
+      {
+       "score": 62
+      },
+      {
+       "score": 38
+      },
+      {
+       "score": 0
+      }
+     ]
+    },
+    {
+     "word": "un",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "descafeinado",
+     "score": 33,
+     "errorType": "Mispronunciation",
+     "phonemes": [
+      {
+       "score": 83
+      },
+      {
+       "score": 94
+      },
+      {
+       "score": 66
+      },
+      {
+       "score": 36
+      },
+      {
+       "score": 31
+      },
+      {
+       "score": 45
+      },
+      {
+       "score": 29
+      },
+      {
+       "score": 42
+      },
+      {
+       "score": 30
+      },
+      {
+       "score": 16
+      },
+      {
+       "score": 23
+      },
+      {
+       "score": 40
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-1-5",
+   "said": "best effort",
+   "intonation": 100,
+   "accuracy": 99,
+   "overall": 99.4,
+   "words": [
+    {
+     "word": "Me",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "cobra",
+     "score": 98,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 98
+      },
+      {
+       "score": 98
+      },
+      {
+       "score": 98
+      },
+      {
+       "score": 98
+      },
+      {
+       "score": 98
+      }
+     ]
+    },
+    {
+     "word": "por",
+     "score": 98,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 89
+      }
+     ]
+    },
+    {
+     "word": "favor",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-1-5",
+   "said": "uk guiri",
+   "intonation": 12,
+   "accuracy": 92,
+   "overall": 94.6,
+   "words": [
+    {
+     "word": "Me",
+     "score": 80,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 71
+      },
+      {
+       "score": 31
+      }
+     ]
+    },
+    {
+     "word": "cobra",
+     "score": 90,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 55
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 80
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 53
+      }
+     ]
+    },
+    {
+     "word": "por",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "favor",
+     "score": 98,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 53
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-1-5",
+   "said": "american impression",
+   "intonation": 67,
+   "accuracy": 86,
+   "overall": 89,
+   "words": [
+    {
+     "word": "Me",
+     "score": 80,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 80
+      },
+      {
+       "score": 63
+      }
+     ]
+    },
+    {
+     "word": "cobra",
+     "score": 66,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 52
+      },
+      {
+       "score": 37
+      },
+      {
+       "score": 12
+      },
+      {
+       "score": 83
+      },
+      {
+       "score": 31
+      }
+     ]
+    },
+    {
+     "word": "por",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    },
+    {
+     "word": "favor",
+     "score": 100,
+     "errorType": "None",
+     "phonemes": [
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      },
+      {
+       "score": 100
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "phraseID": "cafe-2-1",
+   "said": "nothing heard",
+   "intonation": 100,
+   "accuracy": 0,
+   "overall": 0,
+   "words": [
+    {
+     "word": "Un",
+     "score": null,
+     "errorType": "Omission",
+     "phonemes": []
+    },
+    {
+     "word": "vaso",
+     "score": null,
+     "errorType": "Omission",
+     "phonemes": []
+    },
+    {
+     "word": "de",
+     "score": null,
+     "errorType": "Omission",
+     "phonemes": []
+    },
+    {
+     "word": "agua",
+     "score": null,
+     "errorType": "Omission",
+     "phonemes": []
+    },
+    {
+     "word": "por",
+     "score": null,
+     "errorType": "Omission",
+     "phonemes": []
+    },
+    {
+     "word": "favor",
+     "score": null,
+     "errorType": "Omission",
+     "phonemes": []
+    }
+   ]
+  }
+ ]
+}
