@@ -178,3 +178,45 @@ rather than reshaping vowels, so 1.25 is what shipped.
 **Check this numerically, never by recording in a quiet room** — a quiet room
 is the case the old scan already handled, which is exactly why the bug survived
 so long. See *Running and checking*.
+
+---
+
+## The pitch tracker's voicing gate (ported from Xerra v152)
+
+Under Compare → Intonation the green line (the model) almost always drew and
+the blue line (your own take) often did not. `fundamental()` treated any frame
+with a mean square ≤ 0.0004 (RMS 0.02) as silence. The model clip is loud and
+always cleared it; a recording is made with `autoGainControl: false` and is
+often far quieter, so a faint take could have every frame below the gate and no
+blue line at all. The waveform canvases hid it: each is normalised to its own
+peak.
+
+The gate is now relative to the clip's own loud frames (`voicingGate` in
+`audio.js`): a twentieth of the 90th-percentile frame power, 13 dB under the
+vowels, never stricter than the old 0.0004, with a floor of 1e-7 for digital
+silence. A clip that read before, every model clip included, reads exactly as
+it did. Autocorrelation is blind to scale, so nothing after the gate changed;
+the 0.3 periodicity test is still what keeps noise out. Analysis is still on
+the raw take, not the levelled playback copy.
+
+Measured in Node on a synthetic statement (a glottal pulse train, F0 gliding
+110 → 150 → 95 Hz over 2 s at 48 kHz, five syllables, formants at 700 and
+1200 Hz, noise bursts before each syllable). Frames read for pitch out of 197,
+and their median:
+
+| speech RMS | before | after |
+|---|---|---|
+| 0.16 | 130 (129 Hz) | 130 (129 Hz) |
+| 0.05 | 114 (129 Hz) | 123 (128 Hz) |
+| 0.02 | 66 (130 Hz) | 123 (128 Hz) |
+| 0.013 | **0** | 123 (128 Hz) |
+| 0.008 | **0** | 123 (128 Hz) |
+
+White noise alone at amplitude 0.002 and 0.02: 0 frames, before and after.
+
+`tools/checks/pitch-quiet.js` repeats the measurement in the page and then
+records one go in the drill through a fake microphone playing the phrase at RMS
+0.01, opens Intonation and counts pixels in the `--you` colour on `#pitch`.
+It fails on the old code (0 px). It does not look for the green line: the fake
+Azure's model clip has no pitch in it. This is a synthetic voice through a fake
+microphone, not a real iPhone recording.

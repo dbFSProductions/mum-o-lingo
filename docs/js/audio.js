@@ -514,21 +514,38 @@ export function pitchContour(samples, sampleRate) {
   const maxLag = Math.floor(sampleRate / 60);
   if (frameLength <= maxLag || samples.length <= frameLength) return [];
 
-  const contour = [];
-  for (let start = 0; start + frameLength <= samples.length; start += hopLength) {
-    contour.push(fundamental(samples, start, frameLength, sampleRate, minLag, maxLag));
-  }
-  return contour;
+  const starts = [];
+  for (let start = 0; start + frameLength <= samples.length; start += hopLength) starts.push(start);
+  const energies = starts.map((start) => {
+    let energy = 0;
+    for (let i = 0; i < frameLength; i++) energy += samples[start + i] * samples[start + i];
+    return energy;
+  });
+  const gate = voicingGate(energies.map((e) => e / frameLength));
+  return starts.map((start, i) =>
+    energies[i] / frameLength <= gate ? null : fundamental(samples, start, frameLength, sampleRate, minLag, maxLag, energies[i])
+  );
 }
 
-function fundamental(samples, offset, frameLength, sampleRate, minLag, maxLag) {
-  let energy = 0;
-  for (let i = 0; i < frameLength; i++) {
-    const value = samples[offset + i];
-    energy += value * value;
-  }
-  // Below this the frame is silence or breath, not a pitched sound.
-  if (energy / frameLength <= 0.0004) return null;
+/* How loud a frame must be to be read for pitch at all. Was a fixed mean
+   square of 0.0004 (RMS 0.02); recordings are made with autoGainControl off
+   and a quiet take never cleared it, so the blue line never drew. Now a
+   twentieth of the clip's 90th-percentile frame power (13 dB under its
+   vowels), never stricter than the old number, with a floor for digital
+   silence. Autocorrelation is scale-blind; the 0.3 periodicity test still
+   keeps noise out. Ported from Xerra v152. */
+const VOICING_GATE = 0.0004;
+const VOICING_RELATIVE = 0.05;
+const VOICING_FLOOR = 1e-7;
+
+function voicingGate(powers) {
+  if (!powers.length) return VOICING_GATE;
+  const sorted = [...powers].sort((a, b) => a - b);
+  const loud = sorted[Math.min(sorted.length - 1, Math.floor(0.9 * sorted.length))];
+  return Math.min(VOICING_GATE, Math.max(VOICING_FLOOR, loud * VOICING_RELATIVE));
+}
+
+function fundamental(samples, offset, frameLength, sampleRate, minLag, maxLag, energy) {
 
   let bestLag = 0;
   let bestScore = 0;
