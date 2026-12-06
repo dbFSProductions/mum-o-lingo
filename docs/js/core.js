@@ -35,6 +35,7 @@ export const state = {
   /* The last thing Quick answered, so the card survives a repaint. Cleared
      when you ask again, practise it, or throw it away. */
   quick: null, // within learn: path | drill | complete | about
+  quickWhere: "", // the "Where are you?" box beside Quick\'s ask, kept across visits
   lesson: null, // { id, title, color, colorDark, queue, index, results, practice }
   celebration: null,
 

@@ -31,8 +31,10 @@ export function renderQuick() {
     ${
       settings.hasAssistant
         ? `<div class="card">
-             <label class="field"><span>What do you need to say, and where?</span>
+             <label class="field"><span>What do you want to say?</span>
                <textarea id="quick-ask" lang="en-GB" rows="2"></textarea></label>
+             <label class="field"><span>Where are you?</span>
+               <input type="text" id="quick-where" lang="en-GB" autocomplete="off" value="${esc(state.quickWhere || "")}"></label>
              <button class="btn btn-primary" id="quick-go" style="width:100%">Get the phrase</button>
              <div class="notice bad" id="quick-error" hidden></div>
            </div>`
@@ -43,6 +45,12 @@ export function renderQuick() {
     <div id="quick-recent"></div>`;
 
   document.getElementById("quick-go")?.addEventListener("click", ask);
+  /* Where you are outlasts one question, so the place stays in its box after
+     an answer and on `state` across a visit to the drill and back. It goes to
+     the Worker as `situation`, which it reads alongside `ask`. */
+  document.getElementById("quick-where")?.addEventListener("input", (event) => {
+    state.quickWhere = event.target.value;
+  });
   paintAnswer();
   paintRecent();
 
@@ -133,6 +141,7 @@ export function renderQuick() {
   async function ask() {
     const field = document.getElementById("quick-ask");
     const line = field.value.trim();
+    const where = (document.getElementById("quick-where")?.value || "").trim();
     const button = document.getElementById("quick-go");
     const errorBox = document.getElementById("quick-error");
     if (!line) {
@@ -151,7 +160,7 @@ export function renderQuick() {
         {
           target: "",
           english: "",
-          situation: "",
+          situation: where,
           ask: line,
           deck: QUICK_DECK,
           languageCode: COURSE_LANGUAGE,
@@ -165,7 +174,7 @@ export function renderQuick() {
         text: result.text,
         translation: result.translation || line,
         deck: QUICK_DECK,
-        situation: result.situation || null,
+        situation: result.situation || where || null,
         usageNote: result.usageNote || null,
         focusNote: result.focusNote || null,
       });

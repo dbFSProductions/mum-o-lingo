@@ -48,3 +48,15 @@ now validates the payload **the way the Worker does**, and the test fails 9 of
 - A DOM assertion proves a control exists.
 - A screenshot proves it can be found.
 - Only exercising it proves it does anything.
+
+### v33: two boxes — what to say, and where
+
+Ported from Xerra v153. The ask box was one line for both the phrase and the
+place; now the place has its own box, *Where are you?*, under the first one,
+with no example text in it. It goes to `/complete-card` as `situation`, and the
+shared Worker (listen-record-learn #143) reads it together with `ask`:
+"the quickest way to get this to the UK" + "the post office" is about posting
+something. The line clears after an answer; the place stays, on
+`state.quickWhere`, across a trip Home and back (not across a reload). An
+empty place sends `situation: ""`, exactly as before. Checked by
+`tools/checks/quick-where.js`.
