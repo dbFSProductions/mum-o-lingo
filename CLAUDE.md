@@ -19,7 +19,9 @@ that feature.
    (use `.github/pull_request_template.md`); until it is on `main` nobody can
    try it.
 2. **Bump both version strings on any change under `docs/`**: `VERSION` in
-   `docs/js/version.js` (`vNN`) and in `docs/sw.js` (`mumolingo-vNN`). Read
+   `docs/js/version.js` (`vNN`) and in `docs/sw.js` (`mumolingo-vNN`) — and
+   the `--css-version` marker at the end of `docs/app.css` (`stale-css`
+   check fails if it lags). Read
    `main`'s values when you merge and bump past them. A change that ships
    nothing to the phone (this file, `notes/`, `tools/`) needs no bump.
 3. **Say the two version numbers** in the pull request and again when you
@@ -215,6 +217,8 @@ dependency); `run.sh` sets `NODE_PATH` to the global npm root.
 - `score-accents.js`: the score against real takes of eight phrases said
   three ways (best effort, guiri, impression), kept in `fixtures/`.
 - `word-say.js`: the hear-one-word buttons, pressed.
+- `stale-css.js`: an old stylesheet served first is replaced; the three
+  version strings agree.
 - `lib.js` has the helpers: `open()` (a fresh phone-sized page, service worker
   blocked, settings seeded under `mumolingo.settings`), `stubWorker()` (answer
   the card assistant), `fakeAzure` (a stand-in Speech SDK), `toneWav()`,
@@ -270,7 +274,7 @@ state below changed, update this one.
 
 ## State
 
-- **v32 / `mumolingo-v32`** — `js/version.js` first, `sw.js` second.
+- **v34 / `mumolingo-v34`** — `js/version.js` first, `sw.js` second.
 - Home is the Match strip, then six tiles: Practice, Words, Sobre mí, Quick,
   The Past, All Phrases; plus the streak and the cog.
 - The course is five units behind Practice (Saludos, El cava, El restaurante,
@@ -289,5 +293,8 @@ state below changed, update this one.
 - v32: the score is the whole phrase — each word by its sounds, a melody
   under 60 costing a little; the weakest word can be heard on its own. From
   Deb-o-lingo's v76–v77. `notes/drill.md`.
+- v33: Quick asks where you are, sent as `situation`.
+- v34: a stylesheet from another version is fetched again at start-up
+  (`--css-version` in app.css). `notes/project.md`.
 - Not here, though Deb-o-lingo has them: Review, quiet mode, Prizes,
   Stories. Not built anywhere: "Say it your way". `notes/project.md`.

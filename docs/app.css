@@ -1539,3 +1539,14 @@ input[type="range"] { width: 100%; accent-color: var(--green); }
 .match-strip-title { font-weight: 900; font-size: 1rem; }
 .match-strip-sub { font-size: 0.8rem; font-weight: 700; color: var(--text-2); }
 .match-strip-go { font-weight: 900; font-size: 0.85rem; white-space: nowrap; color: var(--amber); }
+
+/* Which version this stylesheet belongs to. app.js reads it at start-up and,
+   if it is not the VERSION the scripts were built with, fetches app.css
+   again from the network. Mum's phone showed the v30+ Match strip unstyled —
+   new scripts beside a stylesheet from before Match — the mix the service
+   worker's `?v=` was meant to prevent, arriving some other way (most likely
+   the stylesheet loaded under the old worker and the scripts under the new
+   one, which claims the page mid-load). This catches it whatever the route.
+   Bump with VERSION in js/version.js and sw.js; checks/stale-css.js fails if
+   the three disagree. */
+:root { --css-version: "v34"; }
