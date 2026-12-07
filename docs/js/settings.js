@@ -1,11 +1,11 @@
 // Settings, the version panel and the storage line.
 
 import { COURSE_LANGUAGE, LESSONS } from "./content.js";
-import { library, settings, progress, audioStore, VOICES, RECALL_AFTER } from "./store.js";
+import { library, settings, progress, audioStore, VOICES, RECALL_AFTER, azureVoiceFor, isElevenVoice } from "./store.js";
 import { speech } from "./speech.js";
 import { cardAssistant } from "./card-assistant.js";
 import { VERSION } from "./version.js";
-import { esc, homeLink, toast, view } from "./core.js";
+import { esc, homeLink, player, toast, view } from "./core.js";
 import { render } from "./app.js";
 
 // ---------------------------------------------------------------- settings
@@ -49,7 +49,8 @@ export function renderSettings() {
       <div id="s-test-result" style="margin-top:10px"></div>
       <p class="tiny muted" style="margin:12px 0 0">
         The key is stored only in this browser, on this device. It's what makes the
-        scoring and the good voices work.
+        scoring and the good voices work. The ElevenLabs voices also need the card
+        assistant above; whenever they can't answer, Elvira or Álvaro speak instead.
       </p>
     </div>
 
@@ -175,11 +176,30 @@ export function renderSettings() {
       return;
     }
     box.innerHTML = `<p class="small muted"><span class="spinner"></span> Testing…</p>`;
+    const chosen = VOICES.find((v) => v.id === settings.azureVoice);
+    const standIn = VOICES.find((v) => v.id === azureVoiceFor(settings.azureVoice));
     try {
       await speech.synthesise("Hola", COURSE_LANGUAGE, settings);
-      box.innerHTML = `<div class="notice good">Azure is working. New audio will use ${esc(settings.azureVoice)}.</div>`;
     } catch (error) {
       box.innerHTML = `<div class="notice bad">${esc(speech.lastError ?? error.message)}</div>`;
+      return;
+    }
+    if (!isElevenVoice(settings.azureVoice)) {
+      box.innerHTML = `<div class="notice good">Azure is working. New audio will use ${esc(chosen?.name ?? settings.azureVoice)}.</div>`;
+      return;
+    }
+    /* An ElevenLabs voice: Azure is working (it still scores, and stands in),
+       so now ask the Worker, and say plainly which voice she will hear. */
+    if (!settings.hasAssistant) {
+      box.innerHTML = `<div class="notice">Azure is working. ${esc(chosen.name)} needs the card assistant set up below — until then ${esc(standIn.name)} will speak.</div>`;
+      return;
+    }
+    try {
+      const blob = await speech.testEleven("Hola", COURSE_LANGUAGE, settings);
+      box.innerHTML = `<div class="notice good">Azure and ElevenLabs are working. New audio will use ${esc(chosen.name)}.</div>`;
+      player.play(blob).catch(() => {});
+    } catch (error) {
+      box.innerHTML = `<div class="notice bad">Azure is working, but ElevenLabs isn't: ${esc(error.message)} ${esc(standIn.name)} will speak instead.</div>`;
     }
   };
 

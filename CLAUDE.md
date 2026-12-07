@@ -217,6 +217,8 @@ dependency); `run.sh` sets `NODE_PATH` to the global npm root.
 - `score-accents.js`: the score against real takes of eight phrases said
   three ways (best effort, guiri, impression), kept in `fixtures/`.
 - `word-say.js`: the hear-one-word buttons, pressed.
+- `eleven-voices.js`: the ElevenLabs voices in Settings, the drill asking
+  the Worker as family, and Azure standing in when it can't.
 - `stale-css.js`: an old stylesheet served first is replaced; the three
   version strings agree.
 - `lib.js` has the helpers: `open()` (a fresh phone-sized page, service worker
@@ -274,14 +276,14 @@ state below changed, update this one.
 
 ## State
 
-- **v34 / `mumolingo-v34`** — `js/version.js` first, `sw.js` second.
+- **v35 / `mumolingo-v35`** — `js/version.js` first, `sw.js` second.
 - Home is the Match strip, then six tiles: Practice, Words, Sobre mí, Quick,
   The Past, All Phrases; plus the streak and the cog.
 - The course is five units behind Practice (Saludos, El cava, El restaurante,
   El mercado, La Navidad), El pasado (four lessons) behind The Past, and
   Palabras (six lessons, twenty-nine words) behind Words.
 - Azure (key on the phone) does voices and scoring. The shared Worker does
-  every AI call and the drawings.
+  every AI call, the drawings and the ElevenLabs voices.
 - v29 was a refactor with no intended change in behaviour: `app.js` split
   into modules, checks added under `tools/checks/`, these notes reorganised.
 - v30: Match, the pairs game, ported from Deb-o-lingo without her prizes;
@@ -296,5 +298,9 @@ state below changed, update this one.
 - v33: Quick asks where you are, sent as `situation`.
 - v34: a stylesheet from another version is fetched again at start-up
   (`--css-version` in app.css). `notes/project.md`.
+- v35: five ElevenLabs voices (Monserrat, Alfonso, Borja, Amparo,
+  Immaculada) after Elvira and Álvaro, spoken by the Worker on the family
+  key (`account: "family"`); Azure of the same gender stands in whenever
+  they can't. `notes/audio.md`.
 - Not here, though Deb-o-lingo has them: Review, quiet mode, Prizes,
   Stories. Not built anywhere: "Say it your way". `notes/project.md`.

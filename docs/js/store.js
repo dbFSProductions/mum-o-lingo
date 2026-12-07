@@ -966,4 +966,35 @@ export const settings = {
 export const VOICES = [
   { id: "es-ES-ElviraNeural", name: "Elvira", detail: "Spain · Female" },
   { id: "es-ES-AlvaroNeural", name: "Álvaro", detail: "Spain · Male" },
+  ...ELEVEN_VOICES(),
 ];
+
+/* ElevenLabs voices, spoken by the shared Worker's /speak and charged to the
+   family's own key there (`account: "family"`, in card-assistant.js). `say:`
+   is the prefix Xerra uses for the same thing. Each names the Azure voice of
+   its own gender that speaks instead whenever ElevenLabs can't — no family
+   key, quota spent, no signal to the Worker — so a lesson never goes quiet.
+   Chosen by ear from ElevenLabs' library; Spanish from Spain, like the two
+   above. The defaults stay Azure's. */
+function ELEVEN_VOICES() {
+  const female = { detail: "Spain · Female · ElevenLabs", fallback: "es-ES-ElviraNeural" };
+  const male = { detail: "Spain · Male · ElevenLabs", fallback: "es-ES-AlvaroNeural" };
+  return [
+    { id: "say:monserrat", name: "Monserrat", ...female },
+    { id: "say:alfonso", name: "Alfonso", ...male },
+    { id: "say:borja", name: "Borja", ...male },
+    { id: "say:amparo", name: "Amparo", ...female },
+    { id: "say:immaculada", name: "Immaculada", ...female },
+  ];
+}
+
+/* The Azure voice that speaks when the chosen one can't: itself, if it is
+   Azure's, or the one an ElevenLabs voice names. */
+export function azureVoiceFor(id) {
+  const voice = VOICES.find((v) => v.id === id);
+  return voice?.fallback ?? (voice ? voice.id : DEFAULT_SETTINGS.azureVoice);
+}
+
+export function isElevenVoice(id = "") {
+  return String(id).startsWith("say:");
+}
