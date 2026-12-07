@@ -255,3 +255,22 @@ next card, and no card assistant making Monserrat's line Elvira's with no
 call at all. Not tried: a real ElevenLabs call, the family key, or what the
 ElevenLabs clips do to the waveform and pitch comparison on the phone (MP3 at
 44.1 kHz against Azure's 24 kHz; Xerra's Guillermo has drawn them fine).
+
+### v36 — the voices mixed, and a sentence to test with
+
+- **Mix them up** (Settings, on by default): each phrase is said by one of
+  all seven voices, picked by a hash of its text (`voiceFor` in store.js,
+  from Xerra's). The same phrase always gets the same voice, so a card
+  sounds like itself and its clip is synthesised and paid for once. Off,
+  everything is the voice in the select, as before. An ElevenLabs voice in
+  the mix falls back to the Azure voice of its gender, the same way a chosen
+  one does. Hearing one word on its own hashes the word, so it can be a
+  different voice from its phrase; Xerra does the same.
+- **Save and test says Xerra's Spanish test line** (*Buenas tardes. El jueves
+  vamos a comer juntos, si te va bien.*) instead of *Hola*, and now plays it
+  for an Azure voice too. An accent shows in a sentence and hides in a word.
+
+Checked: `eleven-voices.js` adds the mix: on by default, fourteen phrases
+spread across Azure and ElevenLabs voices, the same pick twice, mix off
+gives the chosen voice, and the drill asks exactly the voice its phrase
+picks. Not tried on the phone.

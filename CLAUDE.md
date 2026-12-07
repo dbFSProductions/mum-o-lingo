@@ -276,7 +276,7 @@ state below changed, update this one.
 
 ## State
 
-- **v35 / `mumolingo-v35`** — `js/version.js` first, `sw.js` second.
+- **v36 / `mumolingo-v36`** — `js/version.js` first, `sw.js` second.
 - Home is the Match strip, then six tiles: Practice, Words, Sobre mí, Quick,
   The Past, All Phrases; plus the streak and the cog.
 - The course is five units behind Practice (Saludos, El cava, El restaurante,
@@ -302,5 +302,8 @@ state below changed, update this one.
   Immaculada) after Elvira and Álvaro, spoken by the Worker on the family
   key (`account: "family"`); Azure of the same gender stands in whenever
   they can't. `notes/audio.md`.
+- v36: *Mix them up* (on by default) — each phrase its own voice of the
+  seven, picked by its text (`voiceFor`); Save and test says a sentence.
+  `notes/audio.md`.
 - Not here, though Deb-o-lingo has them: Review, quiet mode, Prizes,
   Stories. Not built anywhere: "Say it your way". `notes/project.md`.

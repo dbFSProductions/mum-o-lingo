@@ -922,6 +922,11 @@ const DEFAULT_SETTINGS = {
   azureKey: "",
   azureRegion: "northeurope",
   azureVoice: "es-ES-ElviraNeural",
+  /* A voice per phrase instead of one for everything, picked off the
+     phrase's own text so a card always sounds like itself (and its clip is
+     cached once) — see `voiceFor`. On by default, as in Xerra: one voice
+     heard every day stops being a voice you listen to. */
+  mixVoices: true,
   assistantEndpoint: "",
   assistantPasscode: "",
   slowRate: 0.65,
@@ -993,6 +998,26 @@ function ELEVEN_VOICES() {
 export function azureVoiceFor(id) {
   const voice = VOICES.find((v) => v.id === id);
   return voice?.fallback ?? (voice ? voice.id : DEFAULT_SETTINGS.azureVoice);
+}
+
+/* The voice that says this phrase: the chosen one, or with the mix on, one
+   of all seven picked by the phrase's text — the same one every time, so a
+   card always sounds like itself and is synthesised (and paid for) once.
+   From Xerra's `voiceFor`. */
+export function voiceFor(phrase = {}, from = settings) {
+  if (!from.mixVoices || !VOICES.length) return from.azureVoice;
+  return VOICES[voiceHash(phrase.text || "") % VOICES.length].id;
+}
+
+/* FNV-1a over the text. Any stable hash would do; what matters is that it is
+   stable, or the cache misses. */
+function voiceHash(text) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i += 1) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
 }
 
 export function isElevenVoice(id = "") {
