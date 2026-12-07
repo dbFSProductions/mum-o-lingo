@@ -6,7 +6,7 @@
 
 // Bumped with VERSION in js/version.js — Settings shows the two side by side,
 // so forgetting one of them shows up as two different numbers on screen.
-const VERSION = "mumolingo-v33";
+const VERSION = "mumolingo-v34";
 const SHELL = [
   "./",
   "./index.html",
@@ -96,6 +96,14 @@ self.addEventListener("fetch", (event) => {
         })
         .catch(() => caches.match(request, { ignoreSearch: true }).then((cached) => cached || caches.match("./index.html", { ignoreSearch: true })))
     );
+    return;
+  }
+
+  /* app.js asks for a stylesheet with `fresh` when the one it got is from
+     another version. Answer that from the network alone, past the HTTP cache:
+     the cache is what handed over the wrong one. */
+  if (url.searchParams.has("fresh")) {
+    event.respondWith(fetch(request.url, { cache: "reload" }));
     return;
   }
 

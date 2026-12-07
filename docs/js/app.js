@@ -18,6 +18,7 @@ import { renderPhrases } from "./phrases.js";
 import { renderQuick } from "./quick.js";
 import { drawCanvases } from "./score.js";
 import { renderSettings } from "./settings.js";
+import { VERSION } from "./version.js";
 
 // -------------------------------------------------------------------- tabs
 
@@ -103,6 +104,25 @@ window.speechSynthesis?.addEventListener?.("voiceschanged", () => {});
 window.addEventListener("resize", () => {
   if (state.tab === "learn" && state.stage === "drill") drawCanvases();
 });
+
+/* The stylesheet says which version it is (`--css-version`, the last rule in
+   app.css). If it is not ours, the page has new scripts beside an old
+   stylesheet — Mum's Match strip, drawn as two huge black cards — so fetch
+   it again past every cache. `fresh` tells the service worker to go to the
+   network rather than answer from its cache. Offline the fetch fails and the
+   old stylesheet stays, which is no worse than before. */
+function freshenStylesheet() {
+  const link = document.querySelector('link[rel="stylesheet"][href^="app.css"]');
+  if (!link) return;
+  const marker = getComputedStyle(document.documentElement).getPropertyValue("--css-version").trim().replace(/"/g, "");
+  if (marker === VERSION) return;
+  const fresh = document.createElement("link");
+  fresh.rel = "stylesheet";
+  fresh.href = `app.css?v=${VERSION}&fresh=${Date.now()}`;
+  fresh.addEventListener("load", () => link.remove());
+  link.after(fresh);
+}
+freshenStylesheet();
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

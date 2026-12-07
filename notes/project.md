@@ -175,3 +175,35 @@ was meant to change.
   ESLint `no-undef`, a line-for-line comparison against the old file, and an
   upgrade from v28 with its service worker installed, then offline. All of it
   headless, with Azure faked and the Worker stubbed.
+
+### v34 — a stale stylesheet fetches itself again
+
+Mum's phone showed the home page with the Match strip unstyled: a grey
+button, two huge black rounded cards (the strip's icon, unsized), and the
+title, subtitle and *Play ›* run together. New scripts (v30+, which draw the
+strip) beside a stylesheet from before Match. The `?v=VERSION` precache was
+meant to stop exactly this; it does stop a *mixed cache*, but not a page that
+loads its stylesheet under the old worker and its scripts under the new one,
+which skips waiting and claims the page mid-load. That is the most likely
+route here; it was not reproduced on a phone, so the guard is written not to
+care which route it was.
+
+- **`app.css` ends with `:root { --css-version: "vNN" }`.** `app.js` reads it
+  at start-up (module scripts run after the stylesheet before them has loaded)
+  and, if it is not `VERSION`, adds a second `<link>` to
+  `app.css?v=VERSION&fresh=…` and removes the old one once it loads.
+- **The service worker sends any request with `fresh` to the network**, with
+  `cache: "reload"`, and does not store the answer. Its cache is what handed
+  over the wrong file, and a `fresh` URL stored there would be one more copy
+  for `ignoreSearch` to find.
+- **The marker is a third version string.** `checks/stale-css.js` fails if it
+  disagrees with `js/version.js` or `sw.js`, because a marker left behind
+  would refetch the stylesheet on every boot (harmless, but a wasted request).
+- Offline, the refetch fails and the old stylesheet stays — no worse than
+  before.
+
+Checked: `stale-css.js` serves the stylesheet from before Match
+(`a7755ef^`) as the first copy; the strip comes out styled, the stale link is
+removed, and a current stylesheet is not fetched twice. With the guard taken
+out the same check reproduces Mum's screen (an icon 334px wide). Not tried:
+the real race on an iPhone.
