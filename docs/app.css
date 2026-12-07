@@ -1549,4 +1549,4 @@ input[type="range"] { width: 100%; accent-color: var(--green); }
    one, which claims the page mid-load). This catches it whatever the route.
    Bump with VERSION in js/version.js and sw.js; checks/stale-css.js fails if
    the three disagree. */
-:root { --css-version: "v35"; }
+:root { --css-version: "v36"; }

@@ -10,6 +10,10 @@ import { render } from "./app.js";
 
 // ---------------------------------------------------------------- settings
 
+/* What Save and test says: a sentence rather than a word, because an accent
+   shows in a phrase and hides in "hola". Xerra's Spanish test line. */
+const TEST_LINE = "Buenas tardes. El jueves vamos a comer juntos, si te va bien.";
+
 export function renderSettings() {
   const doneCount = LESSONS.filter((l) => progress.isDone(l.id)).length;
 
@@ -45,6 +49,12 @@ export function renderSettings() {
             (v) => `<option value="${v.id}" ${v.id === settings.azureVoice ? "selected" : ""}>${esc(v.name)} · ${esc(v.detail)}</option>`
           ).join("")}
         </select></label>
+      <div class="switch-row">
+        <span>Mix them up — a different voice for each phrase</span>
+        <input type="checkbox" id="s-mix" ${settings.mixVoices ? "checked" : ""}>
+      </div>
+      <p class="tiny muted" style="margin:0 0 12px">All seven voices take turns. Each phrase always gets the same one,
+        so it sounds the same every time. Off, everything is said by the voice above.</p>
       <button class="btn btn-primary" id="s-test" style="width:100%">Save and test</button>
       <div id="s-test-result" style="margin-top:10px"></div>
       <p class="tiny muted" style="margin:12px 0 0">
@@ -164,6 +174,11 @@ export function renderSettings() {
     settings.save();
   };
 
+  document.getElementById("s-mix").onchange = (event) => {
+    settings.mixVoices = event.target.checked;
+    settings.save();
+  };
+
   document.getElementById("s-test").onclick = async () => {
     settings.azureKey = document.getElementById("s-key").value.trim();
     settings.azureRegion = document.getElementById("s-region").value.trim();
@@ -178,28 +193,33 @@ export function renderSettings() {
     box.innerHTML = `<p class="small muted"><span class="spinner"></span> Testing…</p>`;
     const chosen = VOICES.find((v) => v.id === settings.azureVoice);
     const standIn = VOICES.find((v) => v.id === azureVoiceFor(settings.azureVoice));
+    const after = settings.mixVoices ? "New audio mixes all seven voices." : `New audio will use ${esc(chosen?.name ?? settings.azureVoice)}.`;
+    let azureClip;
     try {
-      await speech.synthesise("Hola", COURSE_LANGUAGE, settings);
+      azureClip = await speech.synthesise(TEST_LINE, COURSE_LANGUAGE, settings);
     } catch (error) {
       box.innerHTML = `<div class="notice bad">${esc(speech.lastError ?? error.message)}</div>`;
       return;
     }
     if (!isElevenVoice(settings.azureVoice)) {
-      box.innerHTML = `<div class="notice good">Azure is working. New audio will use ${esc(chosen?.name ?? settings.azureVoice)}.</div>`;
+      box.innerHTML = `<div class="notice good">Azure is working: “${esc(TEST_LINE)}” ${after}</div>`;
+      player.play(azureClip).catch(() => {});
       return;
     }
     /* An ElevenLabs voice: Azure is working (it still scores, and stands in),
        so now ask the Worker, and say plainly which voice she will hear. */
     if (!settings.hasAssistant) {
       box.innerHTML = `<div class="notice">Azure is working. ${esc(chosen.name)} needs the card assistant set up below — until then ${esc(standIn.name)} will speak.</div>`;
+      player.play(azureClip).catch(() => {});
       return;
     }
     try {
-      const blob = await speech.testEleven("Hola", COURSE_LANGUAGE, settings);
-      box.innerHTML = `<div class="notice good">Azure and ElevenLabs are working. New audio will use ${esc(chosen.name)}.</div>`;
+      const blob = await speech.testEleven(TEST_LINE, COURSE_LANGUAGE, settings);
+      box.innerHTML = `<div class="notice good">Azure and ElevenLabs are working: “${esc(TEST_LINE)}” ${after}</div>`;
       player.play(blob).catch(() => {});
     } catch (error) {
       box.innerHTML = `<div class="notice bad">Azure is working, but ElevenLabs isn't: ${esc(error.message)} ${esc(standIn.name)} will speak instead.</div>`;
+      player.play(azureClip).catch(() => {});
     }
   };
 
