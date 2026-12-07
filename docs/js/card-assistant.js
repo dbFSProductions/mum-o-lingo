@@ -46,6 +46,17 @@ export const cardAssistant = {
     return request("/health", settings, { method: "GET" });
   },
 
+  /* A line said by one of the ElevenLabs voices (`say:` in VOICES). Always
+     sent as the family account, so it is charged to the family's own key on
+     the Worker and never to Xerra's; with that key missing or spent the
+     Worker refuses and speech.js says it in Azure instead. */
+  speak(payload, settings) {
+    return request("/speak", settings, {
+      method: "POST",
+      body: JSON.stringify({ ...payload, account: "family" }),
+    });
+  },
+
   complete(draft, settings) {
     return request("/complete-card", settings, {
       method: "POST",

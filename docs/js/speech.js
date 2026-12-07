@@ -11,8 +11,32 @@
 // is no model audio file to draw a waveform from or to A/B against. Listening
 // still works; the visual comparison and scoring need a key.
 
-import { audioStore } from "./store.js";
+import { audioStore, azureVoiceFor, isElevenVoice } from "./store.js";
 import { toWav16k } from "./audio.js";
+import { cardAssistant } from "./card-assistant.js";
+
+/* The ElevenLabs voices (`say:` in VOICES) are spoken by the Worker and
+   charged to the family key. Whenever that fails — no key, quota spent, no
+   connection, no card assistant set up — the line is said in the Azure voice
+   of the same gender instead, and cached under *that* voice, so the
+   ElevenLabs one is asked again next time rather than an Azure clip being
+   kept under its name. After a failure the Worker is left alone for ten
+   minutes, so a spent quota does not cost a round trip on every card. */
+const ELEVEN_REST_MS = 10 * 60 * 1000;
+let elevenRestingUntil = 0;
+
+function elevenWanted(settings) {
+  return isElevenVoice(settings.azureVoice) && settings.hasAssistant && Date.now() >= elevenRestingUntil;
+}
+
+async function speakWithEleven(text, language, voice, settings) {
+  const { audio } = await cardAssistant.speak({ text, language, voice: voice.slice("say:".length) }, settings);
+  if (!audio?.data) throw new Error("The Worker sent back no audio.");
+  const binary = atob(audio.data);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], { type: audio.mimeType || "audio/mpeg" });
+}
 
 let sdkPromise = null;
 
@@ -48,17 +72,40 @@ export const speech = {
     if (!phrase.text?.trim()) return null;
     if (!settings.hasAzure) return null;
 
-    const key = cacheKey(phrase.text, settings.azureVoice, phrase.language);
+    const eleven = isElevenVoice(settings.azureVoice);
+    const azureVoice = azureVoiceFor(settings.azureVoice);
+    const elevenKey = cacheKey(phrase.text, settings.azureVoice, phrase.language);
+    const azureKey = cacheKey(phrase.text, azureVoice, phrase.language);
     /* The cache read used to sit outside the try, so a database that would not
        open — a blocked version upgrade, storage evicted mid-session, private
        browsing — threw out of here, out of `loadPhrase`, and left the drill on
        "Generating audio…" for good with no way to say what had happened. A
        cache that cannot be read is a reason to synthesise, not to give up. */
     try {
-      const cached = await audioStore.getModel(key);
+      const cached = eleven ? await audioStore.getModel(elevenKey) : null;
       if (cached) return cached;
+      /* An Azure clip kept for an ElevenLabs voice is only good while the
+         Worker is not going to be asked: otherwise ask it first. */
+      if (!eleven || !elevenWanted(settings)) {
+        const fallback = await audioStore.getModel(azureKey);
+        if (fallback) return fallback;
+      }
     } catch {
       // Nothing to report yet: the call below is still the real attempt.
+    }
+
+    if (eleven && elevenWanted(settings)) {
+      try {
+        const blob = await speakWithEleven(phrase.text, phrase.language, settings.azureVoice, settings);
+        try {
+          await audioStore.putModel(elevenKey, blob);
+        } catch {}
+        this.lastError = null;
+        return blob;
+      } catch (error) {
+        console.warn("ElevenLabs didn't answer; saying it in Azure.", error?.message);
+        elevenRestingUntil = Date.now() + ELEVEN_REST_MS;
+      }
     }
 
     try {
@@ -66,7 +113,7 @@ export const speech = {
       // Failing to *keep* it is not failing to have it. A full or unavailable
       // store costs the offline copy, never the audio you just asked for.
       try {
-        await audioStore.putModel(key, blob);
+        await audioStore.putModel(azureKey, blob);
       } catch {}
       this.lastError = null;
       return blob;
@@ -84,12 +131,24 @@ export const speech = {
      a spinner should never be able to do that. */
   async isCached(phrase, settings) {
     if (!settings.hasAzure) return false;
-    const key = cacheKey(phrase.text, settings.azureVoice, phrase.language);
+    const keys = [cacheKey(phrase.text, settings.azureVoice, phrase.language)];
+    if (!isElevenVoice(settings.azureVoice) || !elevenWanted(settings)) {
+      keys.push(cacheKey(phrase.text, azureVoiceFor(settings.azureVoice), phrase.language));
+    }
     try {
-      return Boolean(await audioStore.getModel(key));
+      for (const key of keys) if (await audioStore.getModel(key)) return true;
+      return false;
     } catch {
       return false;
     }
+  },
+
+  /* Settings' test for an ElevenLabs voice: says it through the Worker and
+     reports what happened, without the fallback hiding a failure. */
+  async testEleven(text, language, settings) {
+    const blob = await speakWithEleven(text, language, settings.azureVoice, settings);
+    elevenRestingUntil = 0;
+    return blob;
   },
 
   async synthesise(text, language, settings) {
@@ -98,7 +157,8 @@ export const speech = {
       settings.azureKey.trim(),
       settings.azureRegion.trim()
     );
-    config.speechSynthesisVoiceName = settings.azureVoice;
+    // Always an Azure voice: an ElevenLabs choice names its own stand-in.
+    config.speechSynthesisVoiceName = azureVoiceFor(settings.azureVoice);
     config.speechSynthesisOutputFormat =
       SDK.SpeechSynthesisOutputFormat.Audio24Khz96KBitRateMonoMp3;
 

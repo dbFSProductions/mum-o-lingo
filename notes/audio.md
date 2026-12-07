@@ -220,3 +220,38 @@ records one go in the drill through a fake microphone playing the phrase at RMS
 It fails on the old code (0 px). It does not look for the green line: the fake
 Azure's model clip has no pitch in it. This is a synthetic voice through a fake
 microphone, not a real iPhone recording.
+
+### v35 — five ElevenLabs voices, with Azure standing in
+
+Five Spanish (Spain) voices from ElevenLabs' library, chosen by ear:
+Monserrat, Amparo and Immaculada (women), Alfonso and Borja (men). They are
+offered in Settings → Voice after Elvira and Álvaro, which stay the default.
+Their ids are `say:<name>`, Xerra's prefix for a voice the Worker speaks.
+
+- **Spoken by the shared Worker's `/speak`, charged to the family key.**
+  `cardAssistant.speak` always sends `account: "family"`, which the Worker
+  (Xerra v154) charges to `ELEVENLABS_API_KEY_FAMILY` and never to Xerra's
+  key. Dad-o-lingo sends the same.
+- **Always falls back to Azure.** No family key (503), a spent quota, no
+  connection, no card assistant: the line is said by the Azure voice of the
+  same gender (each entry in VOICES names its `fallback`). Azure is still
+  needed for scoring, so an ElevenLabs voice without an Azure key is the
+  browser voice, as before.
+- **The stand-in's clip is cached under the Azure voice, not the ElevenLabs
+  one,** so the ElevenLabs voice is asked again next time instead of an Azure
+  clip being kept under its name. While the Worker is being asked, a cached
+  Azure clip is not used for an ElevenLabs voice.
+- **After a failure the Worker is left alone for ten minutes** (per page
+  load), so a spent quota doesn't cost a round trip on every card.
+- **Save and test** checks Azure, then asks the Worker in the chosen voice and
+  says which voice she will hear: both working, or ElevenLabs failing and who
+  will speak instead.
+
+Checked: `tools/checks/eleven-voices.js`, against a fake Azure that records
+the voice it was asked for and a stubbed Worker. It covers the select and
+default, Save and test (good and failing), the drill asking the Worker as
+family, a 503 making Borja's line Álvaro's with no second Worker call on the
+next card, and no card assistant making Monserrat's line Elvira's with no
+call at all. Not tried: a real ElevenLabs call, the family key, or what the
+ElevenLabs clips do to the waveform and pitch comparison on the phone (MP3 at
+44.1 kHz against Azure's 24 kHz; Xerra's Guillermo has drawn them fine).
