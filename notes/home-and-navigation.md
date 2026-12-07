@@ -156,3 +156,14 @@ mum-o-lingo"*.
   `./index.html` does now too.
 
 Asserted in `tools/checks/match.js`.
+
+### v37 — Match opens on Listen
+
+Asked for by the owner: Match's default is Listen (the Spanish cards are
+speakers until matched), not Read. `save()` writes every default, so every
+phone already had `matchListen: false` saved; a plain change of default would
+have reached none of them. `settings.load()` therefore moves a phone to
+Listen once and records `matchListenSet`; Read chosen in Match after that
+stays. Without an Azure key Listen still can't be chosen, and Match reads.
+Checked: `match.js` asserts the default, the one-off move of a saved Read,
+and that Read chosen afterwards survives a reload.

@@ -936,14 +936,24 @@ const DEFAULT_SETTINGS = {
   // Match: how many pairs a round, and whether the Spanish is read or only
   // heard. See `startMatch`.
   matchPairs: 6,
-  matchListen: false,
+  /* Listen by default since the owner asked for it: the Spanish cards are
+     speakers until matched, so a round is ear training rather than reading. */
+  matchListen: true,
 };
 
 export const settings = {
   ...DEFAULT_SETTINGS,
 
   load() {
-    Object.assign(this, DEFAULT_SETTINGS, readJSON(KEYS.settings, {}));
+    const saved = readJSON(KEYS.settings, {});
+    Object.assign(this, DEFAULT_SETTINGS, saved);
+    /* Match's default became Listen. A phone that had already saved Read
+       (every phone, since save() writes the defaults too) is moved to Listen
+       once; `matchListenSet` records that, so choosing Read afterwards sticks. */
+    if (!saved.matchListenSet) {
+      this.matchListen = true;
+      this.matchListenSet = true;
+    }
     // A saved voice that's no longer offered (the retired es-MX experiments)
     // falls back to the default rather than lingering invisibly.
     if (!VOICES.some((v) => v.id === this.azureVoice)) {

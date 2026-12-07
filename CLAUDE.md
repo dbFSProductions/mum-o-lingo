@@ -276,7 +276,7 @@ state below changed, update this one.
 
 ## State
 
-- **v36 / `mumolingo-v36`** — `js/version.js` first, `sw.js` second.
+- **v37 / `mumolingo-v37`** — `js/version.js` first, `sw.js` second.
 - Home is the Match strip, then six tiles: Practice, Words, Sobre mí, Quick,
   The Past, All Phrases; plus the streak and the cog.
 - The course is five units behind Practice (Saludos, El cava, El restaurante,
@@ -305,5 +305,7 @@ state below changed, update this one.
 - v36: *Mix them up* (on by default) — each phrase its own voice of the
   seven, picked by its text (`voiceFor`); Save and test says a sentence.
   `notes/audio.md`.
+- v37: Match opens on Listen; a phone that had saved Read is moved once
+  (`matchListenSet`). `notes/home-and-navigation.md`.
 - Not here, though Deb-o-lingo has them: Review, quiet mode, Prizes,
   Stories. Not built anywhere: "Say it your way". `notes/project.md`.
