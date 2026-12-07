@@ -31,7 +31,12 @@ const recordingAzure = `(${fakeAzure})();
   await page.click("[data-open-match]");
   await page.waitForSelector(".match-card");
   ok((await esCards()).length === 6, "a round is six pairs by default");
-  ok(await page.$('.match-option[data-match-listen="0"][aria-pressed="true"]'), "Read is the default");
+  ok(await page.$('.match-option[data-match-listen="1"][aria-pressed="true"]') && await page.$(".match-card.match-listen"),
+    "Listen is the default");
+  // Read for the next part: chosen, and remembered.
+  await page.click('.match-option[data-match-listen="0"]');
+  await page.waitForFunction(() => !document.querySelector(".match-card.match-listen"));
+  ok((await stored("settings")).matchListen === false, "choosing Read is remembered");
 
   // Read: picking a Spanish card says it, and so does matching it.
   const { COURSE_PHRASES: course } = await import(path.resolve(__dirname, "../../docs/js/content.js"));
@@ -129,5 +134,23 @@ const recordingAzure = `(${fakeAzure})();
   const t2 = tally("match (no Azure)");
   t2.ok(plain.length === 8 && plain.every((x) => !x), "no key: eight pairs, read, not listened");
   t2.ok(await page.$('.match-option[data-match-listen="1"]:disabled'), "Listen is disabled without the key");
+  await browser.close();
+  t2.ok(errors.length === 0, `no console errors: ${errors.join(" | ")}`);
+
+  // A phone from before Listen was the default: Read was saved (save() writes
+  // every default). The update moves it to Listen once; Read chosen after
+  // that stays Read through a reload.
+  ({ browser, page, errors } = await open({ settings: { azureKey: "k", matchListen: false }, init: recordingAzure }));
+  await page.waitForSelector("[data-open-match]");
+  await page.click("[data-open-match]");
+  await page.waitForSelector(".match-card");
+  t2.ok(await page.$(".match-card.match-listen"), "an old phone's saved Read becomes Listen once");
+  await page.click('.match-option[data-match-listen="0"]');
+  await page.waitForFunction(() => !document.querySelector(".match-card.match-listen"));
+  await page.reload();
+  await page.waitForSelector("[data-open-match]");
+  await page.click("[data-open-match]");
+  await page.waitForSelector(".match-card");
+  t2.ok(!(await page.$(".match-card.match-listen")), "and Read chosen afterwards stays Read");
   await t2.done(browser, errors);
 })();
