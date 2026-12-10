@@ -207,3 +207,18 @@ Checked: `stale-css.js` serves the stylesheet from before Match
 removed, and a current stylesheet is not fetched twice. With the guard taken
 out the same check reproduces Mum's screen (an icon 334px wide). Not tried:
 the real race on an iPhone.
+
+## v38: Setup from Dad-o-lingo
+
+Mum's phone was found still speaking in the phone's own voice: the Azure key
+had never gone in, or went in in Safari and not the Home Screen app (which
+keeps its own storage). Dad-o-lingo's Setup page was built for exactly that,
+so it was ported whole: `js/setup.js`, the boot rule in `app.js` (open on
+Setup while neither key is set, or a `#setup=` link arrives), the red *Finish
+setting up* banner on home, and Settings' keys replaced by an *Open Setup*
+button and a *Hear it* voice test. `notes/setup.md` has the detail and what
+differs from Dad's.
+
+`card-assistant.js` now puts `status` / `unreachable` on its errors so Setup
+can name the box to fix — the same divergence Dad-o-lingo made from Xerra's
+copy.

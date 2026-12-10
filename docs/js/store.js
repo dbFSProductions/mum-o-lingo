@@ -25,6 +25,7 @@ const KEYS = {
   replies: "mumolingo.replies",
   aboutMe: "mumolingo.aboutMe",
   match: "mumolingo.match",
+  build: "mumolingo.build",
 };
 
 // The fields an edit can touch. Course phrases are code, so editing one is
@@ -702,6 +703,8 @@ export const library = {
         aboutMe: aboutMe.turns,
         // Match's tallies: pairs, rounds, clean rounds and the best times.
         match: matchTally.data(),
+        // Build's tallies: sentences built, rounds, clean rounds.
+        build: buildTally.data(),
       },
       null,
       2
@@ -729,6 +732,7 @@ export const library = {
     aboutMe.replace(Array.isArray(parsed.aboutMe) ? parsed.aboutMe : []);
     // Backups from before Match have no tallies; keep what is here then.
     if (parsed.match && typeof parsed.match === "object") matchTally.replace(parsed.match);
+    if (parsed.build && typeof parsed.build === "object") buildTally.replace(parsed.build);
     if (parsed.progress) {
       progress.lessons = parsed.progress.lessons ?? {};
       progress.streak = parsed.progress.streak ?? { count: 0, lastDay: null };
@@ -849,6 +853,50 @@ export const matchTally = {
   },
 };
 
+/* Build's lifetime numbers: sentences built (not shown), rounds, clean
+   rounds. Deb-o-lingo keeps them inside her prizes (`awards.build`); this
+   app has no prizes, so they stand alone, like `matchTally`. A built
+   sentence writes no attempt — see build.js. */
+
+export const buildTally = {
+  total: 0,
+  rounds: 0,
+  perfect: 0,
+
+  load() {
+    this.replace(readJSON(KEYS.build, {}), false);
+  },
+
+  data() {
+    return { total: this.total, rounds: this.rounds, perfect: this.perfect };
+  },
+
+  save() {
+    writeJSON(KEYS.build, this.data());
+  },
+
+  replace(data, save = true) {
+    const d = data && typeof data === "object" ? data : {};
+    this.total = Number(d.total) || 0;
+    this.rounds = Number(d.rounds) || 0;
+    this.perfect = Number(d.perfect) || 0;
+    if (save) this.save();
+  },
+
+  /** One sentence built without being shown. */
+  recordBuilt() {
+    this.total += 1;
+    this.save();
+  },
+
+  /** A round finished. */
+  recordBuildRound({ misses }) {
+    this.rounds += 1;
+    if (!misses) this.perfect += 1;
+    this.save();
+  },
+};
+
 // ----------------------------------------------------------------- progress
 //
 // Which lessons are done, and the daily streak. A lesson counts as completed
@@ -932,7 +980,16 @@ const DEFAULT_SETTINGS = {
   slowRate: 0.65,
   showTranslationUpFront: true,
   recallMode: true,
-  aspectGate: true,
+  /* The dot-or-line gate on the El pasado lessons. The Past tile was taken
+     out at v38 and the switch with it, so this is never on: see `load`. */
+  aspectGate: false,
+  // Setup (setup.js): what the last check found, so the home banner can say
+  // how far through the three steps she is without re-testing on every render.
+  setupSkipHome: false,
+  setupVoiceOk: false,
+  setupBuilderOk: false,
+  setupElevenOk: false,
+  setupMicOk: false,
   // Match: how many pairs a round, and whether the Spanish is read or only
   // heard. See `startMatch`.
   matchPairs: 6,
@@ -954,6 +1011,10 @@ export const settings = {
       this.matchListen = true;
       this.matchListenSet = true;
     }
+    /* Every phone saved aspectGate: true before v38. With The Past gone and
+       no switch to turn it off, an El pasado card opened from All Phrases
+       would still ask for a shape, so the saved value is not honoured. */
+    this.aspectGate = false;
     // A saved voice that's no longer offered (the retired es-MX experiments)
     // falls back to the default rather than lingering invisibly.
     if (!VOICES.some((v) => v.id === this.azureVoice)) {

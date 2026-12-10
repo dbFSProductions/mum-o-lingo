@@ -7,10 +7,11 @@
 // Nothing is locked. Every node is open from the first launch — the ticks and
 // the streak record what Mum has done, they don't gate what she may do next.
 
-import { library, settings, progress, aboutMe, matchTally } from "./store.js";
+import { library, settings, progress, aboutMe, matchTally, buildTally } from "./store.js";
 import { state, stopEverything, view } from "./core.js";
 import { renderAbout } from "./about.js";
 import { renderAdd, renderAddWord } from "./add.js";
+import { renderBuild, startBuild } from "./build.js";
 import { renderComplete, renderDrill } from "./drill.js";
 import { renderMatch, startMatch } from "./match.js";
 import { renderPath } from "./path.js";
@@ -18,6 +19,7 @@ import { renderPhrases } from "./phrases.js";
 import { renderQuick } from "./quick.js";
 import { drawCanvases } from "./score.js";
 import { renderSettings } from "./settings.js";
+import { renderSetup } from "./setup.js";
 import { VERSION } from "./version.js";
 
 // -------------------------------------------------------------------- tabs
@@ -36,12 +38,20 @@ function goHome() {
   state.lesson = null;
   state.section = null;
   state.match = null;
+  state.build = null;
   render();
 }
 
 view.addEventListener("click", (event) => {
   if (event.target.closest("[data-go-home]")) return goHome();
   if (event.target.closest("[data-open-match]")) return startMatch();
+  if (event.target.closest("[data-open-build]")) return startBuild();
+  if (event.target.closest("[data-open-setup]")) {
+    stopEverything();
+    state.tab = "setup";
+    render();
+    return;
+  }
   if (event.target.closest("[data-open-settings]")) {
     stopEverything();
     state.tab = "settings";
@@ -82,6 +92,8 @@ export function render() {
     return renderPath(state.section);
   }
   if (state.tab === "match") return renderMatch();
+  if (state.tab === "build") return renderBuild();
+  if (state.tab === "setup") return renderSetup();
   if (state.tab === "add") return renderAdd();
   if (state.tab === "add-word") return renderAddWord();
   return renderSettings();
@@ -94,7 +106,22 @@ library.load();
 progress.load();
 aboutMe.load();
 matchTally.load();
+buildTally.load();
 state.showTranslation = settings.showTranslationUpFront;
+
+/* Mum-o-lingo opens on Setup until the keys are in (from Dad-o-lingo), so
+   the first thing seen from the Home Screen is step 2 rather than a home
+   page that speaks in the phone's own voice — which is how Mum's phone was
+   found, months on. Once either key is in, home carries a red "finish
+   setting up" banner instead (path.js), which is the way back here. A
+   `#setup=MUM1-…` link fills the code box (the fragment never leaves the
+   phone), and is wiped from the address bar straight away. */
+const fromLink = /^#setup=(.+)$/.exec(location.hash);
+if (fromLink) {
+  state.setupCodeFromLink = decodeURIComponent(fromLink[1]);
+  history.replaceState(null, "", location.pathname + location.search);
+}
+if (fromLink || (!settings.hasAzure && !settings.hasAssistant)) state.tab = "setup";
 render();
 
 // Voice list on Safari populates asynchronously.

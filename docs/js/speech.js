@@ -270,7 +270,7 @@ export const scoring = {
   async score(recordingBlob, phrase, settings) {
     this.lastError = null;
     if (!settings.hasAzure) {
-      this.lastError = "Scoring needs an Azure key — add one in Settings.";
+      this.lastError = "Scoring needs the speech key — finish Setup (Settings → Open Setup).";
       return null;
     }
 

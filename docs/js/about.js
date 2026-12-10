@@ -96,7 +96,7 @@ export function renderAbout() {
            more whenever you like — they're all here, behind the ${esc(ABOUT_DECK)} square.</p>`
         : `<div class="section-label">Heads up</div>
            <div class="notice">These cards are written by the card builder, so it needs its address and
-           passcode. <button class="link" data-open-settings>Add them in Settings</button> and come back.</div>`
+           passcode. <button class="link" data-open-setup>Finish Setup</button> and come back.</div>`
     }
 
     ${

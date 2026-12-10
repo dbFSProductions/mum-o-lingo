@@ -167,3 +167,37 @@ Listen once and records `matchListenSet`; Read chosen in Match after that
 stays. Without an Azure key Listen still can't be chosen, and Match reads.
 Checked: `match.js` asserts the default, the one-off move of a saved Read,
 and that Read chosen afterwards survives a reload.
+
+## v38: Build takes The Past's square
+
+The Past is gone from home, asked for by the owner along with Deb-o-lingo's
+Build. Build is a pink square in the same place (fifth: Practice, Words,
+Sobre mí, Quick, Build, All Phrases), opened with `data-open-build` like
+Deb's. Its count is `buildTally.total` ("n sentences built").
+
+El pasado is still in `content.js` and still in `TILE_UNITS`, which keeps it
+off the Practice path; its cards are in All Phrases, Repaso and Match as
+plain sentences. The shape-gate switch left Settings, and `settings.load()`
+sets `aspectGate` false whatever was saved — every phone had saved `true`,
+and with no switch an El pasado card opened from All Phrases would otherwise
+still ask for a shape. `notes/grammar.md` describes the gate; its code is
+still in `drill.js`, unreachable.
+
+Build itself is Deb-o-lingo's `build.js` (her v69–v71) with two changes: the
+tally is `buildTally` in `store.js` (Deb's lives in her prizes, and this app
+has none; it is in Export / Import as `build`), and the frames are Mum's own.
+Seven frames in `FRAMES` (`content.js`) — *¿Me pone …, por favor?*, *¿Me
+trae …, por favor?*, *¿Dónde está …?*, *Necesito …*, *Aquí está …*,
+*¿Cuánto cuesta …?*, *Me gusta …* — over eleven of the thirteen Palabras
+nouns (not *el avión* or *el dolor*, which no frame suits). There is no a /
+al frame: none of her nouns is a place. `BUILD_PRINT=1
+tools/checks/build.js` prints every sentence to read by eye.
+
+Like Match, a built sentence writes no attempt.
+
+One thing Deb's Build never met: Mum's voices are mixed, so the tile said
+as it is placed can come from an ElevenLabs voice by way of the Worker while
+the finished sentence comes from Azure. The tile's clip then came back last
+and cut the sentence off. `sayAloud` (core.js) now lets only its latest call
+play; an overtaken clip is cached but not played. Asserted in `build.js`,
+which fails without it.

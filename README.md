@@ -28,9 +28,12 @@ this Christmas.
 
 1. Open the app's web address in **Safari** on your iPhone.
 2. Tap the Share button → **Add to Home Screen**. Now it's an app.
-3. Open it, go to **Settings**, and paste in the key Fin sent you
-   (region stays `northeurope`). Tap **Save and test**.
-4. Go to **Learn** and do the first lesson. That's it. One lesson a day with a
+3. Open it from the Home Screen. It opens on **Setup**: three steps, in
+   order, each going green. Step 2 is pasting the one code Fin sends you
+   (it starts `MUM1-`); step 3 is allowing the microphone. If anything goes
+   red, it says what to do. Until all three are green, a red **Finish setting
+   up** bar on the home page takes you back there.
+4. Go to **Practice** and do the first lesson. That's it. One lesson a day with a
    cup of tea keeps the flame lit. 🔥
 
 Nothing is locked. Every lesson on the path is open from day one — start at the
@@ -57,6 +60,16 @@ A few things worth knowing:
   itself as you pick it. **Listen** hides the Spanish so you go by ear, and
   6 / 8 / 10 sets how many pairs. It's just for fun — nothing is scored and
   the flame doesn't move.
+- **Build** (the pink square) is a sentence game: an English sentence, a tray
+  of Spanish words, tap them into order. Watch the little words — *el* or
+  *la*, *un* or *una* — that's the point of it. A wrong **Check** colours each
+  word (green right, gold right word wrong place, red doesn't belong) and says
+  why in one line. Like Match, it's for fun: nothing is scored.
+- **The voices.** Lessons mix seven Spanish voices — Elvira and Álvaro, and
+  five more (Monserrat, Alfonso, Borja, Amparo, Immaculada) from ElevenLabs.
+  Each phrase always gets the same one. If the ElevenLabs ones can't answer,
+  Elvira or Álvaro step in, so a lesson never goes quiet. Settings → *Voice*
+  picks one voice instead.
 - **Star anything.** Tap the star on a phrase and it gathers into a Favourites
   node next to Repaso, for the handful that keep tripping you up.
 - **Palabras — words with a picture nailed to them.** The purple unit near the
