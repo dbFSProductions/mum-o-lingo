@@ -10,7 +10,7 @@ function baseURL(settings) {
 
 async function request(path, settings, options = {}) {
   if (!settings.hasAssistant) {
-    throw new Error("Add the card assistant address and passcode in Settings first.");
+    throw new Error("The card builder isn't set up yet — open Setup (the cog, then Setup).");
   }
 
   let response;
@@ -31,12 +31,18 @@ async function request(path, settings, options = {}) {
     if (error?.name === "TimeoutError" || error?.name === "AbortError") {
       throw new Error("The card assistant took too long to answer. Try again.");
     }
-    throw new Error("Couldn't reach the card assistant. Check its address and your connection.");
+    const unreachable = new Error("Couldn't reach the card builder. Check its address and your connection.");
+    unreachable.unreachable = true;
+    throw unreachable;
   }
 
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(payload.error || `Card assistant returned ${response.status}.`);
+    /* The status rides on the error so Setup can say which box is wrong
+       (401/403 is the passcode, 404 is the address). */
+    const failed = new Error(payload.error || `Card builder returned ${response.status}.`);
+    failed.status = response.status;
+    throw failed;
   }
   return payload;
 }

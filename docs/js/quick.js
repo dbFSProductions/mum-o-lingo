@@ -38,7 +38,7 @@ export function renderQuick() {
              <button class="btn btn-primary" id="quick-go" style="width:100%">Get the phrase</button>
              <div class="notice bad" id="quick-error" hidden></div>
            </div>`
-        : `<div class="notice">Quick needs the card builder. Set it up in Settings and this becomes one box
+        : `<div class="notice">Quick needs the card builder. <button class="link" data-open-setup>Finish Setup</button> and this becomes one box
              you can ask for a phrase from.</div>`
     }
     <div id="quick-answer"></div>

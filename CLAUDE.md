@@ -82,6 +82,8 @@ module per page. Older notes that say "in app.js" mean one of these.
 | `core.js` | Shared by everything: `view`, `state`, `player`, `esc`, `toast`, sheets, `armDelete`, `sayAloud`, `noVoice`, `starButton`, `homeLink`, `stopEverything`, `normaliseSentence`, `PASS_GREAT` / `PASS_OK`, the icons and the parrot. **Imports no page module.** |
 | `path.js` | The home tiles and the path: `renderPath(section)`, `TILE_UNITS`, `PRACTICE`, `SECTION_TITLES`, the generated units (Lo tuyo, Sobre mí, Your words), `pathUnits` / `unitsFor` / `allUnits`, `findLesson`. |
 | `match.js` | Match, the pairs game (ported from Deb-o-lingo, without her prizes). |
+| `build.js` | Build, the sentence game (ported from Deb-o-lingo at v38): frames from `FRAMES` in `content.js` filled with Palabras nouns. |
+| `setup.js` | Setup (ported from Dad-o-lingo at v38): the three steps, the `MUM1-` setup code, every check and its fix-it message. The keys are entered here and nowhere else. |
 | `drill.js` | `startLesson`, `startPractice`, `loadPhrase`, `renderDrill`, level two, the past-tense gate, recording, the banner, `deletePhrase`, `renderComplete`. |
 | `score.js` | After an attempt: the comparison, the score card, the waveform and pitch canvases. |
 | `ask.js` | `cardChatPanel` (the ask box in the drill, the sheet and the Add review), `chatContext`, the kept notes. |
@@ -92,11 +94,11 @@ module per page. Older notes that say "in app.js" mean one of these.
 | `phrases.js` | All Phrases, the phrase sheet (`showPhrase`), the editor (`editPhrase`) and its AI rebuild. |
 | `about.js` | Sobre mí: the interview and the cards it writes. |
 | `settings.js` | Settings, the version panel, the storage line. |
-| `store.js` | All persisted data and its rules: `library`, `settings`, `progress`, `aboutMe`, `attemptScore`, `ASPECTS`, `genderOf`, `matchTally`, IndexedDB. |
+| `store.js` | All persisted data and its rules: `library`, `settings`, `progress`, `aboutMe`, `attemptScore`, `ASPECTS`, `genderOf`, `matchTally`, `buildTally`, IndexedDB. |
 | `speech.js` | Azure synthesis and scoring, the browser-voice fallback. Same behaviour in all three apps. |
 | `audio.js` | Recorder, Player, the speech detector, waveform and pitch analysis. **Verbatim copy in all three apps.** |
-| `card-assistant.js` | The client for every Worker endpoint. |
-| `content.js` | `COURSE` (units → lessons → phrases). Hand-written, and the one file that is wholly this app's own. |
+| `card-assistant.js` | The client for every Worker endpoint. Its errors carry `status` / `unreachable` for Setup (as in Dad-o-lingo). |
+| `content.js` | `COURSE` (units → lessons → phrases) and Build's `FRAMES`. Hand-written, and the one file that is wholly this app's own. |
 | `version.js` | `VERSION`. |
 
 To find where something lives: `grep -n "function name" docs/js/*.js`.
@@ -109,7 +111,7 @@ To find where something lives: `grep -n "function name" docs/js/*.js`.
   (in `app.js`) reads it and calls one `renderX()`, which replaces
   `view.innerHTML` and wires its own listeners. To navigate: set `state`,
   call `render()`.
-- **`state.tab`** is `learn`, `add`, `add-word`, `match` or `settings` (there is no
+- **`state.tab`** is `learn`, `add`, `add-word`, `match`, `build`, `setup` or `settings` (there is no
   tab bar; the name is historical). Inside `learn`, **`state.stage`** is
   `path`, `drill`, `complete` or `about`, and **`state.section`** is which
   tile you are behind: `null` for home, `practice`, `words`, `past`,
@@ -221,6 +223,11 @@ dependency); `run.sh` sets `NODE_PATH` to the global npm root.
   the Worker as family, and Azure standing in when it can't.
 - `stale-css.js`: an old stylesheet served first is replaced; the three
   version strings agree.
+- `setup.js`: a fresh profile lands on Setup; bad codes, a good code wrapped
+  in a message, `DAD1-` codes, each refusal naming its box, the ElevenLabs
+  row (and its warning), the microphone, the banner, `#setup=` links.
+- `build.js`: every sentence the frames make, every hint, a whole round, the
+  tally and the square on home.
 - `lib.js` has the helpers: `open()` (a fresh phone-sized page, service worker
   blocked, settings seeded under `mumolingo.settings`), `stubWorker()` (answer
   the card assistant), `fakeAzure` (a stand-in Speech SDK), `toneWav()`,
@@ -266,6 +273,7 @@ as it was written at the time, newest additions at the end.
 | `notes/quick.md` | Quick, and what `/complete-card` must be sent. |
 | `notes/about-me.md` | Sobre mí: the interview and its cards. |
 | `notes/audio.md` | Listen's silent failures, the trim, playback levelling, crest factor. |
+| `notes/setup.md` | Setup, from Dad-o-lingo: the `MUM1-` code and the ElevenLabs check. |
 | `notes/checks-history.md` | What each feature was asserted on when it shipped. |
 
 **Keep this file short.** When you finish a piece of work, add the reasoning
@@ -276,12 +284,15 @@ state below changed, update this one.
 
 ## State
 
-- **v37 / `mumolingo-v37`** — `js/version.js` first, `sw.js` second.
-- Home is the Match strip, then six tiles: Practice, Words, Sobre mí, Quick,
-  The Past, All Phrases; plus the streak and the cog.
+- **v38 / `mumolingo-v38`** — `js/version.js` first, `sw.js` second.
+- Home is a red "Finish setting up" bar until Setup is done, the Match strip,
+  then six tiles: Practice, Words, Sobre mí, Quick, Build, All Phrases; plus
+  the streak and the cog.
 - The course is five units behind Practice (Saludos, El cava, El restaurante,
-  El mercado, La Navidad), El pasado (four lessons) behind The Past, and
-  Palabras (six lessons, twenty-nine words) behind Words.
+  El mercado, La Navidad) and Palabras (six lessons, twenty-nine words)
+  behind Words. El pasado (four lessons) has no tile since v38; its cards are
+  in All Phrases, with no shape gate.
+- A fresh install opens on Setup. `notes/setup.md`.
 - Azure (key on the phone) does voices and scoring. The shared Worker does
   every AI call, the drawings and the ElevenLabs voices.
 - v29 was a refactor with no intended change in behaviour: `app.js` split
@@ -307,5 +318,9 @@ state below changed, update this one.
   `notes/audio.md`.
 - v37: Match opens on Listen; a phone that had saved Read is moved once
   (`matchListenSet`). `notes/home-and-navigation.md`.
+- v38: Setup, from Dad-o-lingo (a `MUM1-` or `DAD1-` code, plus a check
+  that the ElevenLabs voices answer); The Past's tile and its switch gone,
+  Build (from Deb-o-lingo, with Mum's own frames) in its square.
+  `notes/setup.md`, `notes/home-and-navigation.md`.
 - Not here, though Deb-o-lingo has them: Review, quiet mode, Prizes,
   Stories. Not built anywhere: "Say it your way". `notes/project.md`.

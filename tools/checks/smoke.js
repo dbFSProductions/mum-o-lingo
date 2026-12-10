@@ -39,7 +39,10 @@ const WORKER_ROUTES = {
   // Home: the header, the week strip and the tiles.
   await page.waitForSelector(".tile");
   const tiles = (await page.$$(".tile")).length;
-  ok(tiles >= 6, `home has its tiles (${tiles})`);
+  ok(tiles === 6, `home has its six tiles (${tiles})`);
+  ok(!(await page.$('[data-section="past"]')), "no The Past tile (v38)");
+  ok(await page.$(".tile[data-open-build]"), "Build has a square");
+  ok(await page.$(".setup-banner"), "home says setup is not finished");
   ok(await page.$(".wordmark"), "wordmark");
   ok(await page.$("[data-open-settings]"), "the cog");
   ok(await page.evaluate(() => document.documentElement.scrollWidth <= 390), "home does not scroll sideways");
@@ -109,16 +112,15 @@ const WORKER_ROUTES = {
   await page.click("#word-save");
   ok((await stored("phrases")).some((p) => p.text === "la ventana"), "the word is saved");
 
-  // The Past: the shape gate comes before the drill.
-  await home();
-  await page.click('[data-section="past"]');
-  await page.waitForSelector("[data-lesson]");
-  await page.click("[data-lesson]");
-  await page.waitForSelector(".aspect-choice");
-  await page.click(".aspect-choice");
-  await page.waitForSelector(".aspect-verdict");
-  ok(await page.$("#record"), "the drill follows the gate");
-  await page.click("#quit");
+  // The Past has gone, and with it the shape gate: an El pasado card from
+  // All Phrases drills like any other, even on a phone that saved the gate on.
+  await page.evaluate(async () => {
+    const { settings } = await import("./js/store.js");
+    const saved = JSON.parse(localStorage.getItem("mumolingo.settings"));
+    localStorage.setItem("mumolingo.settings", JSON.stringify({ ...saved, aspectGate: true }));
+    settings.load();
+  });
+  ok(await page.evaluate(async () => (await import("./js/store.js")).settings.aspectGate === false), "a saved aspectGate: true is not honoured");
 
   // Sobre mí: the interview asks by itself, an answer, a batch of cards.
   await home();
@@ -167,8 +169,8 @@ const WORKER_ROUTES = {
   await page.click("[data-open-settings]");
   await page.waitForSelector("#s-voice");
   ok(/^v\d+$/.test((await text("#s-running")).trim()), "Settings shows the running version");
-  await page.click("#s-aspect");
-  await page.click("#s-aspect");
+  ok(!(await page.$("#s-aspect")), "no shape-gate switch in Settings");
+  ok(await page.$("[data-open-setup]"), "Settings links to Setup");
   await page.click("[data-go-home]");
   await page.waitForSelector(".tile");
 

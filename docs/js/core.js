@@ -67,6 +67,10 @@ export const state = {
 
   /* A round of Match — see `startMatch`. Null outside the game. */
   match: null,
+  // Build: the round in play (build.js).
+  build: null,
+  // A setup code arriving in a #setup= link, for Setup to put in its box.
+  setupCodeFromLink: null,
   matchTimer: null,
   banner: null, // { kind: great|ok|retry|neutral, score }
 };
@@ -182,16 +186,25 @@ export function armDelete(button, armedLabel, onConfirm) {
 /* One tap, one voice. Stops whatever is playing, then the Azure audio for this
    text if there is a key and the browser voice if there isn't. The busy flag
    is on the button rather than shared, because several of these sit on one
-   screen at once. */
+   screen at once.
+
+   The latest call wins (v38). With the voices mixed, one line can come from
+   Azure in a moment and the next from an ElevenLabs voice by way of the
+   Worker, so clips can come back out of order: Build's last tile, said as it
+   was placed, landed after the whole sentence and cut it off. A clip that
+   arrives after a newer call is kept in the cache but not played. */
+let sayToken = 0;
 export async function sayAloud(button, text, failed = "Couldn't play that.", { rate = 1 } = {}) {
   if (!text.trim()) return;
   player.stop();
   browserSpeech.stop();
   if (button.dataset.busy === "1") return;
+  const mine = ++sayToken;
   button.dataset.busy = "1";
   button.classList.add("busy");
   try {
     const blob = await speech.modelAudio({ text, language: COURSE_LANGUAGE }, settings);
+    if (mine !== sayToken) return;
     if (blob) await player.play(blob, { rate });
     else if (browserSpeech.available(COURSE_LANGUAGE)) browserSpeech.speak(text, COURSE_LANGUAGE, { rate, onSilent: noVoice });
     else noVoice();
@@ -248,7 +261,7 @@ export function noVoice() {
   toast(
     settings.hasAzure
       ? "No sound came out. Check the ringer switch and the volume."
-      : "The browser voice didn't play. Add an Azure key in Settings for the real voices.",
+      : "The browser voice didn't play. Finish Setup (Settings → Open Setup) for the real voices.",
     4000
   );
 }

@@ -1345,3 +1345,79 @@ export const COURSE_PHRASES = LESSONS.flatMap((lesson) =>
 export function lessonById(id) {
   return LESSONS.find((l) => l.id === id) ?? null;
 }
+
+/* Build's sentences (build.js, from Deb-o-lingo at v38): a frame with a gap
+   for one of the Palabras nouns, said the way the trip needs it — at the bar,
+   at the market, with the presents and the cases. `article` is which pair the
+   gap takes: indef (un / una), def (el / la), a (al / a la). `nouns` are
+   Palabras ids, which must start with el or la; `english` overrides the gloss
+   read off a card's translation where it would read badly in the sentence.
+   `gist` is what a frame's opening means, for the hint when it turns up as a
+   decoy in another sentence. Unlike Deb's, these are Mum's own sentences —
+   port the machinery, never the scenes. */
+export const FRAMES = [
+  {
+    id: "frame-pone",
+    gist: "could I have",
+    es: "¿Me pone {np}, por favor?",
+    en: "Could I have {np}, please?",
+    tiles: ["me pone", "{np}", "por favor"],
+    article: "indef",
+    nouns: ["palabras-1-1", "palabras-1-3", "palabras-3-4"],
+  },
+  {
+    id: "frame-trae",
+    gist: "could you bring me",
+    es: "¿Me trae {np}, por favor?",
+    en: "Could you bring me {np}, please?",
+    tiles: ["me trae", "{np}", "por favor"],
+    article: "def",
+    nouns: ["palabras-1-5", "palabras-1-1", "palabras-1-2", "palabras-1-3"],
+  },
+  {
+    id: "frame-donde",
+    gist: "where is",
+    es: "¿Dónde está {np}?",
+    en: "Where is {np}?",
+    tiles: ["dónde está", "{np}"],
+    article: "def",
+    nouns: ["palabras-10-2", "palabras-3-4", "palabras-3-5", "palabras-9-5", "palabras-4-1"],
+  },
+  {
+    id: "frame-necesito",
+    gist: "I need",
+    es: "Necesito {np}.",
+    en: "I need {np}.",
+    tiles: ["necesito", "{np}"],
+    article: "indef",
+    nouns: ["palabras-9-5", "palabras-10-2", "palabras-3-4", "palabras-1-1"],
+  },
+  {
+    id: "frame-aqui",
+    gist: "here's",
+    es: "Aquí está {np}.",
+    en: "Here's {np}.",
+    tiles: ["aquí está", "{np}"],
+    article: "def",
+    nouns: ["palabras-3-5", "palabras-4-1", "palabras-1-5", "palabras-10-2", "palabras-9-5"],
+  },
+  {
+    id: "frame-cuesta",
+    gist: "how much is",
+    es: "¿Cuánto cuesta {np}?",
+    en: "How much is {np}?",
+    tiles: ["cuánto cuesta", "{np}"],
+    article: "def",
+    nouns: ["palabras-3-2", "palabras-10-2", "palabras-3-4", "palabras-4-1", "palabras-1-3"],
+  },
+  {
+    id: "frame-gusta",
+    gist: "I like",
+    es: "Me gusta {np}.",
+    en: "I like {np}.",
+    tiles: ["me gusta", "{np}"],
+    article: "def",
+    nouns: ["palabras-3-2", "palabras-4-1", "palabras-10-4"],
+    english: { "palabras-10-4": "walk" },
+  },
+];

@@ -3,15 +3,16 @@
 import { COURSE_LANGUAGE, LESSONS } from "./content.js";
 import { library, settings, progress, audioStore, VOICES, RECALL_AFTER, azureVoiceFor, isElevenVoice } from "./store.js";
 import { speech } from "./speech.js";
-import { cardAssistant } from "./card-assistant.js";
 import { VERSION } from "./version.js";
+import { setupProgress } from "./setup.js";
 import { esc, homeLink, player, toast, view } from "./core.js";
 import { render } from "./app.js";
 
 // ---------------------------------------------------------------- settings
 
-/* What Save and test says: a sentence rather than a word, because an accent
-   shows in a phrase and hides in "hola". Xerra's Spanish test line. */
+
+/* What Hear it says: a sentence rather than a word, because an accent shows
+   in a phrase and hides in "hola". Xerra's Spanish test line. */
 const TEST_LINE = "Buenas tardes. El jueves vamos a comer juntos, si te va bien.";
 
 export function renderSettings() {
@@ -23,27 +24,20 @@ export function renderSettings() {
       ${homeLink()}
     </header>
 
-    <div class="section-label">Card builder</div>
+    <div class="section-label">Setup</div>
     <div class="card">
-      <label class="field"><span>Address</span>
-        <input type="text" id="s-assistant-url" value="${esc(settings.assistantEndpoint)}" autocomplete="off"
-               placeholder="The address Fin sent you"></label>
-      <label class="field"><span>Shared passcode</span>
-        <input type="password" id="s-assistant-passcode" value="${esc(settings.assistantPasscode)}" autocomplete="off"></label>
-      <button class="btn btn-primary" id="s-assistant-test" style="width:100%">Save and test</button>
-      <div id="s-assistant-result" style="margin-top:10px"></div>
-      <p class="tiny muted" style="margin:12px 0 0">
-        This is what powers the Add tab. The passcode is the shared app one — not a key of your own.
-      </p>
+      ${(() => {
+        const p = setupProgress();
+        return `<p class="small" style="margin:0 0 10px">${
+          p.complete ? "✓ All three setup steps are done." : `${p.done} of ${p.total} setup steps done.`
+        } The keys and passcode live on the Setup page, and only there.</p>`;
+      })()}
+      <button class="btn ${setupProgress().complete ? "" : "btn-primary"}" data-open-setup style="width:100%">Open Setup</button>
     </div>
 
-    <div class="section-label">Azure voice and scoring</div>
+    <div class="section-label">Voice</div>
     <div class="card">
-      <label class="field"><span>Speech key</span>
-        <input type="password" id="s-key" value="${esc(settings.azureKey)}" autocomplete="off" placeholder="Paste the key Fin sent you"></label>
-      <label class="field"><span>Region</span>
-        <input type="text" id="s-region" value="${esc(settings.azureRegion)}" autocomplete="off" placeholder="northeurope"></label>
-      <label class="field"><span>Voice</span>
+      <label class="field"><span>The voice you copy</span>
         <select id="s-voice">
           ${VOICES.map(
             (v) => `<option value="${v.id}" ${v.id === settings.azureVoice ? "selected" : ""}>${esc(v.name)} · ${esc(v.detail)}</option>`
@@ -55,13 +49,10 @@ export function renderSettings() {
       </div>
       <p class="tiny muted" style="margin:0 0 12px">All seven voices take turns. Each phrase always gets the same one,
         so it sounds the same every time. Off, everything is said by the voice above.</p>
-      <button class="btn btn-primary" id="s-test" style="width:100%">Save and test</button>
-      <div id="s-test-result" style="margin-top:10px"></div>
-      <p class="tiny muted" style="margin:12px 0 0">
-        The key is stored only in this browser, on this device. It's what makes the
-        scoring and the good voices work. The ElevenLabs voices also need the card
-        assistant above; whenever they can't answer, Elvira or Álvaro speak instead.
-      </p>
+      <button class="btn" id="s-voice-test" style="width:100%">Hear it</button>
+      <div id="s-voice-result" style="margin-top:10px"></div>
+      <p class="tiny muted" style="margin:0">Lessons you've already heard keep the old voice until you clear the audio cache below.
+        The ElevenLabs voices come through the card assistant; whenever they can't answer, Elvira or Álvaro speak instead.</p>
     </div>
 
     <div class="section-label">Lessons</div>
@@ -78,14 +69,6 @@ export function renderSettings() {
       </div>
       <p class="tiny muted" style="margin:8px 0 0">Once you've said a card well ${RECALL_AFTER} times it stops
         showing you the Spanish — you get the English and have to remember it. There's a "Show me" if you're stuck.</p>
-      <div class="switch-row">
-        <span>Dot in a box, or line — name the shape first</span>
-        <input type="checkbox" id="s-aspect" ${settings.aspectGate ? "checked" : ""}>
-      </div>
-      <p class="tiny muted" style="margin:8px 0 0">On the El pasado lessons the drill shows you the English and asks
-        which shape the past is — a dot in a box (<em>-é, -ó</em>), a line (<em>-aba, -ía</em>), or a line reaching
-        now (<em>he + -ado</em>) — before it shows the Spanish. Cards outside those lessons never carry a shape, so
-        this does nothing to the rest of the course.</p>
     </div>
 
     <div class="section-label">Audio</div>
@@ -140,38 +123,15 @@ export function renderSettings() {
     settings.save();
   };
 
-  document.getElementById("s-aspect").onchange = (event) => {
-    settings.aspectGate = event.target.checked;
-    settings.save();
-  };
-
   document.getElementById("s-recall").onchange = (event) => {
     settings.recallMode = event.target.checked;
     settings.save();
   };
 
-  document.getElementById("s-assistant-test").onclick = async () => {
-    settings.assistantEndpoint = document.getElementById("s-assistant-url").value.trim();
-    settings.assistantPasscode = document.getElementById("s-assistant-passcode").value.trim();
-    settings.save();
-
-    const box = document.getElementById("s-assistant-result");
-    if (!settings.hasAssistant) {
-      box.innerHTML = `<div class="notice">Enter the address and the shared passcode.</div>`;
-      return;
-    }
-    box.innerHTML = `<p class="small muted"><span class="spinner"></span> Testing…</p>`;
-    try {
-      const result = await cardAssistant.test(settings);
-      box.innerHTML = `<div class="notice good">Card builder connected${result.model ? ` · ${esc(result.model)}` : ""}.</div>`;
-    } catch (error) {
-      box.innerHTML = `<div class="notice bad">${esc(error.message)}</div>`;
-    }
-  };
-
   document.getElementById("s-voice").onchange = (event) => {
     settings.azureVoice = event.target.value;
     settings.save();
+    document.getElementById("s-voice-result").innerHTML = "";
   };
 
   document.getElementById("s-mix").onchange = (event) => {
@@ -179,54 +139,44 @@ export function renderSettings() {
     settings.save();
   };
 
-  document.getElementById("s-test").onclick = async () => {
-    settings.azureKey = document.getElementById("s-key").value.trim();
-    settings.azureRegion = document.getElementById("s-region").value.trim();
-    settings.azureVoice = document.getElementById("s-voice").value;
-    settings.save();
-
-    const box = document.getElementById("s-test-result");
-    if (!settings.hasAzure) {
-      box.innerHTML = `<div class="notice">No key set — the browser voice will be used, without comparison or scoring.</div>`;
-      return;
-    }
-    box.innerHTML = `<p class="small muted"><span class="spinner"></span> Testing…</p>`;
+  /* Says the test sentence in the chosen voice and, for an ElevenLabs one, says plainly
+     whether it answered or which Azure voice will stand in. */
+  document.getElementById("s-voice-test").onclick = async () => {
+    const box = document.getElementById("s-voice-result");
     const chosen = VOICES.find((v) => v.id === settings.azureVoice);
     const standIn = VOICES.find((v) => v.id === azureVoiceFor(settings.azureVoice));
-    const after = settings.mixVoices ? "New audio mixes all seven voices." : `New audio will use ${esc(chosen?.name ?? settings.azureVoice)}.`;
-    let azureClip;
+    if (!settings.hasAzure) {
+      box.innerHTML = `<div class="notice">Needs the speech key — <button class="link" data-open-setup>finish Setup</button>.</div>`;
+      return;
+    }
+    box.innerHTML = `<p class="small muted"><span class="spinner"></span> Asking…</p>`;
     try {
-      azureClip = await speech.synthesise(TEST_LINE, COURSE_LANGUAGE, settings);
-    } catch (error) {
-      box.innerHTML = `<div class="notice bad">${esc(speech.lastError ?? error.message)}</div>`;
-      return;
-    }
-    if (!isElevenVoice(settings.azureVoice)) {
-      box.innerHTML = `<div class="notice good">Azure is working: “${esc(TEST_LINE)}” ${after}</div>`;
-      player.play(azureClip).catch(() => {});
-      return;
-    }
-    /* An ElevenLabs voice: Azure is working (it still scores, and stands in),
-       so now ask the Worker, and say plainly which voice she will hear. */
-    if (!settings.hasAssistant) {
-      box.innerHTML = `<div class="notice">Azure is working. ${esc(chosen.name)} needs the card assistant set up below — until then ${esc(standIn.name)} will speak.</div>`;
-      player.play(azureClip).catch(() => {});
-      return;
-    }
-    try {
-      const blob = await speech.testEleven(TEST_LINE, COURSE_LANGUAGE, settings);
-      box.innerHTML = `<div class="notice good">Azure and ElevenLabs are working: “${esc(TEST_LINE)}” ${after}</div>`;
+      if (isElevenVoice(settings.azureVoice) && settings.hasAssistant) {
+        try {
+          const blob = await speech.testEleven(TEST_LINE, COURSE_LANGUAGE, settings);
+          box.innerHTML = `<div class="notice good">${esc(chosen.name)} is working: “${esc(TEST_LINE)}”</div>`;
+          player.play(blob).catch(() => {});
+          return;
+        } catch (error) {
+          box.innerHTML = `<div class="notice bad">ElevenLabs isn't answering: ${esc(error.message)} ${esc(standIn.name)} will speak instead.</div>`;
+        }
+      }
+      const blob = await speech.synthesise(TEST_LINE, COURSE_LANGUAGE, settings);
+      if (!isElevenVoice(settings.azureVoice)) {
+        box.innerHTML = `<div class="notice good">${esc(chosen.name)} is working: “${esc(TEST_LINE)}”</div>`;
+      } else if (!settings.hasAssistant) {
+        box.innerHTML = `<div class="notice">${esc(chosen.name)} needs the card assistant — until then ${esc(standIn.name)} will speak.</div>`;
+      }
       player.play(blob).catch(() => {});
     } catch (error) {
-      box.innerHTML = `<div class="notice bad">Azure is working, but ElevenLabs isn't: ${esc(error.message)} ${esc(standIn.name)} will speak instead.</div>`;
-      player.play(azureClip).catch(() => {});
+      box.innerHTML = `<div class="notice bad">${esc(speech.lastError ?? error.message)}</div>`;
     }
   };
 
   document.getElementById("s-prefetch").onclick = async () => {
     const status = document.getElementById("s-prefetch-status");
     if (!settings.hasAzure) {
-      status.textContent = "Needs an Azure key.";
+      status.innerHTML = `Needs the speech key — <button class="link" data-open-setup>finish Setup</button>.`;
       return;
     }
     await speech.prefetch(library.drillable(), settings, (done, total) => {

@@ -485,7 +485,7 @@ export function renderAdd() {
       return;
     }
     if (!settings.hasAssistant) {
-      toast("Set the card builder up in Settings first.");
+      toast("The card builder isn't set up yet — finish Setup first (Settings → Open Setup).");
       return;
     }
 

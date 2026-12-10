@@ -1,12 +1,13 @@
 // The home tiles and the path: units, sections, lessons, and the nodes at the end of the course.
 
 import { COURSE, LESSONS, lessonById } from "./content.js";
-import { library, settings, progress, matchTally, ABOUT_DECK, QUICK_DECK, WORDS_DECK } from "./store.js";
+import { library, settings, progress, matchTally, buildTally, ABOUT_DECK, QUICK_DECK, WORDS_DECK } from "./store.js";
 import {
   COG_SVG, STAR_SVG, esc, flameSVG, homeLink, parrotSVG, shuffle, state, stopEverything, toast, view,
 } from "./core.js";
 import { render } from "./app.js";
 import { startLesson, startPractice } from "./drill.js";
+import { setupProgress } from "./setup.js";
 
 // -------------------------------------------------------------------- path
 
@@ -87,6 +88,9 @@ function aboutUnit() {
 
    They are still ordinary units: same shape, same lessons, same progress ticks,
    drawn by the same `renderPath`. Only where you reach them changed. */
+/* "past" has had no tile since v38 (Build took its square). It stays here
+   so El pasado stays off the Practice path; its cards are still in All
+   Phrases, Repaso and Match, as plain sentences with no shape gate. */
 const TILE_UNITS = { past: "pasado", words: "palabras" };
 
 /* The course path is a section like the others now, rather than the thing the
@@ -257,7 +261,8 @@ export function renderPath(section = null) {
         ? sectionSub
           ? `<p class="muted section-intro">${esc(sectionSub)}</p>`
           : ""
-        : `<div class="mascot-card">
+        : `${setupBanner()}
+           <div class="mascot-card">
              ${parrotSVG(74)}
              <div class="bubble">${esc(greeting)}</div>
            </div>
@@ -298,9 +303,7 @@ export function renderPath(section = null) {
       </div>
     </section>`}
 
-    ${section || settings.hasAzure ? "" : `<div class="notice" style="margin-top:8px">Without an Azure key you can listen with the
-      browser's voice, but the waveform comparison and scoring won't run.
-      <button class="link" data-open-settings>Add the key in Settings</button></div>`}`;
+`;
 
   view.querySelectorAll("[data-section]").forEach((button) =>
     button.addEventListener("click", () => {
@@ -389,6 +392,18 @@ export function renderPath(section = null) {
       </button>`;
   }
 
+  /* Until all three setup steps are green, the first thing on home says so
+     and is the way back to them. From Dad-o-lingo. */
+  function setupBanner() {
+    const p = setupProgress();
+    if (p.complete) return "";
+    return `
+      <button class="setup-banner" data-open-setup="1">
+        <span><b>Finish setting up</b><br><span class="small">${p.done} of ${p.total} steps done — tap to carry on</span></span>
+        <span class="chev">›</span>
+      </button>`;
+  }
+
   function tiles() {
     const about = library.ownPhrases().filter((p) => p.deck === ABOUT_DECK && p.text.trim()).length;
     const count = (id) => {
@@ -413,9 +428,12 @@ export function renderPath(section = null) {
       { key: "quick", title: "Quick", blurb: "A phrase you need right now", colour: "orange",
         count: asked ? `${asked} asked for` : "Ask for one",
         mark: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6z"/></svg>` },
-      { key: "past", title: SECTION_TITLES.past.title, blurb: SECTION_TITLES.past.sub, colour: "gold",
-        count: `${count("pasado")} phrases`,
-        mark: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17h16"/><circle cx="8" cy="17" r="2.5"/><path d="M13 17V7h6"/></svg>` },
+      /* Build took The Past's square at v38: the past-tense gate was more
+         grammar than Mum wanted, and putting words together is the step
+         after Match. Ported from Deb-o-lingo. */
+      { key: "build", title: "Build", blurb: "Put a Spanish sentence together", colour: "pink",
+        count: buildTally.total ? `${buildTally.total} sentence${buildTally.total === 1 ? "" : "s"} built` : "Build a sentence",
+        mark: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="13" width="8" height="6" rx="1.5"/><rect x="13" y="13" width="8" height="6" rx="1.5"/><rect x="8" y="5" width="8" height="6" rx="1.5"/></svg>` },
       { key: "phrases", title: "All Phrases", blurb: "Every card, searchable", colour: "blue",
         count: `${library.drillable().length} cards`,
         mark: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"/></svg>` },
@@ -427,7 +445,7 @@ export function renderPath(section = null) {
           .map(
             (tile) => `
           <button class="tile tile-${tile.colour}" ${
-            tile.key === "about" ? `data-about="1"` : `data-section="${tile.key}"`
+            tile.key === "about" ? `data-about="1"` : tile.key === "build" ? `data-open-build="1"` : `data-section="${tile.key}"`
           }>
             <span class="tile-mark" aria-hidden="true">${tile.mark}</span>
             <span class="tile-title">${esc(tile.title)}</span>

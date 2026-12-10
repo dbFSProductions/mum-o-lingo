@@ -104,7 +104,7 @@ export function cardChatPanel(host, title, getContext, { onKeep = null } = {}) {
     const question = input.value.trim();
     if (!question || busy) return;
     if (!settings.hasAssistant) {
-      toast("Set the card builder up in Settings first.");
+      toast("The card builder isn't set up yet — finish Setup first (Settings → Open Setup).");
       return;
     }
 

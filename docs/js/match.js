@@ -110,7 +110,7 @@ export function renderMatch() {
       game.listen
         ? "Tap a speaker to hear the Spanish, then tap its English. The words show once you've matched them."
         : "Tap a Spanish card to hear it, then tap its English. Tap a matched card to hear it again."
-    }${settings.hasAzure ? "" : " <em>Listen</em> needs the Azure key in Settings."}</p>
+    }${settings.hasAzure ? "" : " <em>Listen</em> needs Setup finished first."}</p>
     <div class="match-bar">
       <span><strong id="match-count">${game.matched.size}</strong> of ${game.pairs.length}</span>
       <span id="match-clock" class="match-clock">0:00</span>

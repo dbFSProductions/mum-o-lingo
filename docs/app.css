@@ -558,6 +558,7 @@ button { font: inherit; }
 .tile-count { font-size: 0.72rem; font-weight: 800; opacity: 0.85; margin-top: 4px; }
 .tile-blue { background: var(--blue); box-shadow: 0 4px 0 var(--blue-dark); }
 .tile-gold { background: var(--gold); box-shadow: 0 4px 0 var(--gold-dark); color: #4b4b4b; }
+.tile-pink { background: var(--pink); box-shadow: 0 4px 0 var(--pink-dark); }
 .tile-purple { background: var(--purple); box-shadow: 0 4px 0 var(--purple-dark); }
 .tile-orange { background: var(--orange); box-shadow: 0 4px 0 var(--orange-dark); }
 .tile-green { background: var(--green); box-shadow: 0 4px 0 var(--green-dark); }
@@ -1540,6 +1541,98 @@ input[type="range"] { width: 100%; accent-color: var(--green); }
 .match-strip-sub { font-size: 0.8rem; font-weight: 700; color: var(--text-2); }
 .match-strip-go { font-weight: 900; font-size: 0.85rem; white-space: nowrap; color: var(--amber); }
 
+/* ------------------------------------------------------------------ build
+   Build, the sentence game (js/build.js), from Deb-o-lingo at v38. */
+
+/* The prompt in English, the line she builds, and the tray under it. A tile
+   taken from the tray leaves its outline behind, so the tray never reflows
+   under her thumb — the same reason Match's pairs never leave their slots. */
+.build-card { display: grid; gap: 14px; }
+.build-prompt { margin: 0; font-size: 1.25rem; font-weight: 900; line-height: 1.3; }
+.build-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: 62px;
+  padding: 8px 0 10px;
+  border-bottom: 2px solid var(--line);
+}
+.build-empty { color: var(--text-3); font-weight: 700; }
+.build-said { font-size: 1.3rem; font-weight: 900; color: var(--green-dark); }
+.build-card.solved .build-line { border-bottom-color: var(--green); }
+.build-verdict { margin: 0; font-weight: 800; color: var(--green-dark); }
+.build-tray { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.build-tile {
+  padding: 9px 13px;
+  border: 2px solid var(--line);
+  border-bottom-width: 4px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-weight: 800;
+  font-size: 1rem;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.build-tile:active { transform: translateY(2px); border-bottom-width: 2px; }
+.build-line .build-tile { border-color: var(--pink); }
+.build-tile.build-gap { visibility: hidden; }
+.build-tile.miss { animation: match-shake 0.4s; }
+
+/* What a Check found, kept until a tile moves. Filled, not outlined — the
+   first cut was a red border on a pink one for half a second, and she
+   couldn't see it — and each with a glyph, so colour is never the only
+   signal. */
+.build-line .build-tile.mark-ok { background: var(--green); border-color: var(--green-dark); color: #fff; }
+.build-line .build-tile.mark-place { background: var(--gold); border-color: var(--gold-dark); color: #4b4b4b; }
+.build-line .build-tile.mark-out { background: var(--red); border-color: var(--red-dark); color: #fff; text-decoration: line-through; }
+.build-tile.mark-ok::after { content: " ✓"; }
+.build-tile.mark-place::after { content: " ↔"; }
+.build-tile.mark-out::after { content: "\00a0✕"; display: inline-block; text-decoration: none; }
+.build-hint {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border-left: 5px solid var(--orange);
+  background: color-mix(in srgb, var(--orange) 12%, var(--surface));
+  font-weight: 700;
+  line-height: 1.35;
+}
+.build-hint[hidden] { display: none; }
+.build-why { margin: -8px 0 0; font-weight: 700; color: var(--text-2); }
+
+/* ---------------------------------------------------------------- setup
+   The Setup page (js/setup.js), from Dad-o-lingo at v38: three numbered steps, each going
+   green when done, and the "finish setting up" banner on home. */
+.setup-step { border-left: 6px solid var(--blue); }
+.setup-step.is-done { border-left-color: var(--green); }
+.setup-step.is-later { opacity: 0.7; }
+.setup-title { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; margin: 0 0 8px; }
+.setup-num {
+  flex: none; width: 30px; height: 30px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--blue); color: #fff; font-weight: 900;
+}
+.setup-step.is-done .setup-num { background: var(--green); }
+.setup-list { margin: 0 0 4px; padding-left: 20px; font-size: 0.92rem; line-height: 1.45; }
+.setup-list li { margin-bottom: 4px; }
+.setup-step textarea { width: 100%; box-sizing: border-box; font-family: ui-monospace, Menlo, monospace; font-size: 0.85rem; }
+.setup-check { margin-top: 8px; font-size: 0.88rem; }
+.setup-manual { margin-top: 14px; }
+.setup-manual summary { cursor: pointer; padding: 4px 0; }
+.setup-done { border-left: 6px solid var(--green); }
+.setup-banner {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; text-align: left; margin: 0 0 14px; padding: 14px 16px;
+  border: none; border-radius: 16px; font: inherit; color: #fff;
+  background: var(--red); box-shadow: 0 4px 0 var(--red-dark); cursor: pointer;
+}
+.setup-banner .chev { font-size: 1.6rem; font-weight: 900; color: #fff; }
+.setup-banner:active { transform: translateY(3px); box-shadow: none; }
+
 /* Which version this stylesheet belongs to. app.js reads it at start-up and,
    if it is not the VERSION the scripts were built with, fetches app.css
    again from the network. Mum's phone showed the v30+ Match strip unstyled —
@@ -1549,4 +1642,4 @@ input[type="range"] { width: 100%; accent-color: var(--green); }
    one, which claims the page mid-load). This catches it whatever the route.
    Bump with VERSION in js/version.js and sw.js; checks/stale-css.js fails if
    the three disagree. */
-:root { --css-version: "v37"; }
+:root { --css-version: "v38"; }

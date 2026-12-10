@@ -3,7 +3,8 @@
 // Spanish, as account "family" (charged to the family's own key on the
 // Worker). When the Worker can't say it — no family key (a 503), a spent
 // quota, no card assistant — the line is said in Azure by the voice of the
-// same gender, and Save and test says so. Azure is a fake that records which
+// same gender, and Settings' Hear it says so (Save and test until v38, when
+// the keys moved to Setup). Azure is a fake that records which
 // voice it was asked for; the Worker is stubbed. Set SHOTS for a screenshot.
 const fs = require("fs");
 const { open, stubWorker, fakeAzure, toneWav, tally } = require("./lib.js");
@@ -45,13 +46,13 @@ const azureVoices = (page) => page.evaluate(() => window.__sdk.voices || []);
   }
 
   await page.selectOption("#s-voice", "say:amparo");
-  await page.click("#s-test");
-  await page.waitForSelector("#s-test-result .notice");
-  let note = await page.textContent("#s-test-result");
+  await page.click("#s-voice-test");
+  await page.waitForSelector("#s-voice-result .notice");
+  let note = await page.textContent("#s-voice-result");
   let speak = calls.filter((c) => c.path === "/speak").at(-1)?.body;
   ok(speak?.voice === "amparo" && speak?.language === "es-ES" && speak?.account === "family",
-    `Save and test asks the Worker for amparo, Spanish, family (${JSON.stringify(speak)})`);
-  ok(/Azure and ElevenLabs are working: “Buenas tardes\. El jueves vamos a comer juntos, si te va bien\.” New audio will use Amparo/.test(note),
+    `Hear it asks the Worker for amparo, Spanish, family (${JSON.stringify(speak)})`);
+  ok(/Amparo is working: “Buenas tardes\. El jueves vamos a comer juntos, si te va bien\.”/.test(note),
     `and says so, with the test sentence (${note.trim()})`);
   ok(speak?.text === "Buenas tardes. El jueves vamos a comer juntos, si te va bien.", `the test says a sentence, not "Hola" (${speak?.text})`);
   const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("mumolingo.settings")).azureVoice);
@@ -95,10 +96,10 @@ const azureVoices = (page) => page.evaluate(() => window.__sdk.voices || []);
   await page.goto(page.url().split("#")[0]);
   await settingsPage(page);
   await page.selectOption("#s-voice", "say:immaculada");
-  await page.click("#s-test");
-  await page.waitForSelector("#s-test-result .notice");
-  note = await page.textContent("#s-test-result");
-  ok(/ElevenLabs isn't.*Elvira will speak instead/.test(note), `Save and test names the failure and the stand-in (${note.trim()})`);
+  await page.click("#s-voice-test");
+  await page.waitForSelector("#s-voice-result .notice");
+  note = await page.textContent("#s-voice-result");
+  ok(/ElevenLabs isn't.*Elvira will speak instead/.test(note), `Hear it names the failure and the stand-in (${note.trim()})`);
   await browser.close();
   const secondErrors = errors;
 
