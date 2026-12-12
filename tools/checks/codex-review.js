@@ -39,6 +39,9 @@ const { ok, done } = tally("codex-review");
       xerraUntagged: refused({ phrases: [], attempts: [] }),
       newer: refused({ app: STORE, format: 99, customPhrases: [] }),
       untaggedOwn: refused({ customPhrases: [], attempts: [] }),
+      noFormat: refused({ app: STORE, customPhrases: [] }),
+      stringFormat: refused({ app: STORE, format: "1", customPhrases: [] }),
+      formatOnly: refused({ format: 1, customPhrases: [] }),
     };
   }, STORE);
   ok(tags.app === STORE && tags.format === 1, `a backup names its app (${tags.app}, format ${tags.format})`);
@@ -46,6 +49,8 @@ const { ok, done } = tally("codex-review");
   ok(/not (Deb|Mum|Dad)-o-lingo/.test(tags.sister || ""), `a sister app's backup is refused: ${tags.sister}`);
   ok(/fin·o·lingo/.test(tags.xerra || "") && /fin·o·lingo/.test(tags.xerraUntagged || ""), `fin·o·lingo's, tagged or not, too: ${tags.xerraUntagged}`);
   ok(/newer version/.test(tags.newer || ""), `a newer format is refused: ${tags.newer}`);
+  ok(/damaged/.test(tags.noFormat || "") && /damaged/.test(tags.stringFormat || ""), `a tagged file with no format, or a string one, is refused: ${tags.noFormat} / ${tags.stringFormat}`);
+  ok(/which app/.test(tags.formatOnly || ""), `a format with no app is refused: ${tags.formatOnly}`);
   ok(tags.untaggedOwn === null, "an untagged file of this app's shape is still accepted");
 
   // The sheet says so when a file names no app, and not when it does.
