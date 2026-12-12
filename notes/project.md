@@ -279,3 +279,14 @@ Codex read the merged port and found what Xerra itself had not been asked:
 
 Pinned in `tools/checks/codex-review.js`, which fails on v39 for every
 finding above.
+
+## v41: the newer take stays on screen (December 2026)
+
+Codex, on v40: the take fix checked only that the take's *card* was still
+showing, so take A, slow to process, could finish after take B on the same
+card and replace it on screen. Each Record now bumps `takeSeq` in `drill.js`;
+a take is shown, and its score put up, only if no newer take has started.
+Both are still filed and scored under the card. Pinned in
+`tools/checks/take-order.js`, which fails on v40. Xerra had the same code
+and got the same fix (its v185).
+
