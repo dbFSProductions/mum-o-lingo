@@ -350,8 +350,36 @@ export class RestoreFailed extends Error {}
 /* A backup is checked whole before any of it replaces anything — a null in
    a list used to be stored and then stop the app at its next start. Returns
    the problem, or null. */
+/* Every backup says which app wrote it (`app`, the storage prefix) and in
+   what shape (`format`). The four family apps keep much the same fields, so
+   before this a Mum-o-lingo backup restored into Dad-o-lingo replaced his
+   library with hers (Codex's review). A file that names another app is
+   refused; one that names none was written before the tag, and Settings says
+   it cannot tell where it came from. */
+export const BACKUP_APP = "mumolingo";
+export const BACKUP_FORMAT = 1;
+const BACKUP_NAMES = {
+  xerra: "fin·o·lingo",
+  debolingo: "Deb-o-lingo",
+  mumolingo: "Mum-o-lingo",
+  dadolingo: "Dad-o-lingo",
+};
+
 export function backupProblem(parsed) {
   if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return "That isn't a backup file.";
+  /* A file with neither tag was written before them (legacy). One with
+     either must have both, well formed (Codex, #177): a tagged file with no
+     format, or a string for one, is not a backup this code wrote. */
+  const tagged = parsed.app != null || parsed.format != null;
+  if (tagged && parsed.app !== BACKUP_APP) {
+    if (typeof parsed.app !== "string" || !parsed.app) return "That backup doesn't say which app it is from.";
+    return `That is a backup from ${BACKUP_NAMES[parsed.app] ?? String(parsed.app)}, not Mum-o-lingo.`;
+  }
+  if (tagged && !(Number.isInteger(parsed.format) && parsed.format >= 1)) return "That backup's version is damaged.";
+  if (tagged && parsed.format > BACKUP_FORMAT) {
+    return "That backup was made by a newer version of the app. Update first (Settings → Version).";
+  }
+  if (!tagged && Array.isArray(parsed.phrases)) return "That looks like a backup from fin·o·lingo, not Mum-o-lingo.";
   if (!Array.isArray(parsed.customPhrases) && !Array.isArray(parsed.attempts)) {
     return "That doesn't look like a Mum-o-lingo backup.";
   }
@@ -753,6 +781,9 @@ export const library = {
   exportJSON() {
     return JSON.stringify(
       {
+        // Which app wrote it, so a sister app's file is refused (Codex's review).
+        app: BACKUP_APP,
+        format: BACKUP_FORMAT,
         exportedAt: new Date().toISOString(),
         customPhrases: this.customPhrases,
         attempts: this.attempts,

@@ -596,12 +596,22 @@ async function toggleRecording() {
     state.levelTimer = null;
     button.classList.remove("recording");
     label.textContent = "Working on it…";
+    /* The card is read before the wait, not after it (Xerra's v182, Codex's
+       review): Next or Skip tapped while Stop finished used to file card A's
+       take against card B. The question's state and the model's melody are
+       A's too. */
+    const take = {
+      phrase: currentPhrase(),
+      asked: state.recall,
+      peeked: state.peeked,
+      modelPitch: state.modelAnalysis?.pitch ?? null,
+    };
     const result = await state.recorder.stop();
     if (!result) {
-      label.textContent = "Too short — try again";
+      if (currentPhrase() === take.phrase) label.textContent = "Too short — try again";
       return;
     }
-    await handleRecording(result);
+    await handleRecording(result, take);
     return;
   }
 
@@ -629,15 +639,17 @@ async function toggleRecording() {
   }, 60);
 }
 
-async function handleRecording({ blob, duration }) {
-  const phrase = currentPhrase();
+async function handleRecording({ blob, duration }, take) {
+  const { phrase, asked: wasAsked, peeked } = take;
   if (!phrase) return;
+  /* Still on this card? A take finished after Skip, Continue or leaving the
+     lesson is filed and scored against its own card, but touches nothing on
+     screen. */
+  const here = () => state.stage === "drill" && currentPhrase() === phrase;
 
   // The question is over the moment she has answered it — the phrase, the tip
   // and Listen all come back now so she can check herself against the model.
-  const wasAsked = state.recall;
-  const peeked = state.peeked;
-  state.revealed = true;
+  if (here()) state.revealed = true;
 
   const attempt = {
     id: uid(),
@@ -658,34 +670,48 @@ async function handleRecording({ blob, duration }) {
 
   await audioStore.putRecording(attempt.id, blob);
   library.recordAttempt(attempt);
-  state.attempt = attempt;
-  state.attemptBlob = blob;
 
+  let analysis = null;
   try {
-    state.attemptAnalysis = await analyse(blob);
+    analysis = await analyse(blob);
   } catch {
-    state.attemptAnalysis = null;
+    analysis = null;
+  }
+  const shown = here();
+  if (shown) {
+    state.attempt = attempt;
+    state.attemptBlob = blob;
+    state.attemptAnalysis = analysis;
+    state.scoringNow = settings.hasAzure;
+    state.banner = settings.hasAzure ? { kind: "scoring", score: null } : { kind: "neutral", score: null };
+    render();
   }
 
-  state.scoringNow = settings.hasAzure;
-  state.banner = settings.hasAzure ? { kind: "scoring", score: null } : { kind: "neutral", score: null };
-  render();
-
   if (!settings.hasAzure) {
-    announceLevelUp(phrase);
+    if (shown) announceLevelUp(phrase);
     return;
   }
 
   const result = await scoring.score(blob, phrase, settings);
+  if (!here() || state.attempt?.id !== attempt.id) {
+    // Moved on: the take is still scored and kept, under its own card. The
+    // spinner it raised goes, unless a newer take is being scored.
+    if (shown && !state.attempt) state.scoringNow = false;
+    if (result) {
+      Object.assign(attempt, result);
+      attempt.intonation = intonationScore(take.modelPitch, analysis?.pitch);
+      library.updateAttempt(attempt);
+    }
+    return;
+  }
   state.scoringNow = false;
-  if (state.attempt?.id !== attempt.id) return;
   if (result) {
     Object.assign(attempt, result);
     // The melody, against the model she heard: under 60 it costs a little
     // (`attemptScore`). Null
     // when either clip had too little voiced sound, or there was no model
     // to compare with; the score is then the words alone.
-    attempt.intonation = intonationScore(state.modelAnalysis?.pitch, state.attemptAnalysis?.pitch);
+    attempt.intonation = intonationScore(take.modelPitch, analysis?.pitch);
     library.updateAttempt(attempt);
     state.attempt = attempt;
     const score = attemptScore(attempt);

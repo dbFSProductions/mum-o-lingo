@@ -126,6 +126,30 @@ export const speech = {
     }
   },
 
+  /* A phrase's clip in its Azure voice — the cached one, or a new one kept
+     under that voice. Never ElevenLabs: Download all lesson audio uses it. */
+  async azureClip(phrase, settings) {
+    const azureVoice = azureVoiceFor(voiceFor(phrase, settings));
+    const key = cacheKey(phrase.text, azureVoice, phrase.language);
+    try {
+      const cached = await audioStore.getModel(key);
+      if (cached) return cached;
+    } catch {
+      // Synthesised below.
+    }
+    try {
+      const blob = await this.synthesise(phrase.text, phrase.language, settings, azureVoice);
+      try {
+        await audioStore.putModel(key, blob);
+      } catch {}
+      this.lastError = null;
+      return blob;
+    } catch (error) {
+      this.lastError = describeAzureError(error);
+      return null;
+    }
+  },
+
   /* Is this phrase already cached? Used to decide whether to show a spinner —
      which is why an unreadable database answers "no" rather than throwing.
      This is the first await in `loadPhrase`, before the drill has rendered
@@ -196,16 +220,22 @@ export const speech = {
      tap. Those are skipped, not re-voiced: the drill plays the ElevenLabs clip
      whenever it can, so an Azure copy would be a download for nothing. A
      clip is counted only once it reads back from the cache, and five
-     failures in a row stop it (no signal, or a bad key). */
+     failures in a row stop it (no signal, or a bad key).
+
+     Which cards are ElevenLabs' is decided by the voice and the card
+     assistant alone, never by the ten-minute rest after a failure, and each
+     clip is made by `azureClip`, which cannot reach the Worker (Codex's
+     review): a batch begun during the rest used to admit those cards and then
+     ask ElevenLabs for them once the rest ran out part way. */
   async prefetch(phrases, settings, onProgress) {
-    const paid = (p) => elevenWanted(voiceFor(p, settings), settings);
-    const drillable = phrases.filter((p) => p.text?.trim() && !paid(p));
+    const paid = (p) => isElevenVoice(voiceFor(p, settings)) && settings.hasAssistant;
+    const drillable = settings.hasAzure ? phrases.filter((p) => p.text?.trim() && !paid(p)) : [];
     let done = 0;
     let made = 0;
     let failedInARow = 0;
     for (const phrase of drillable) {
       const key = cacheKey(phrase.text, azureVoiceFor(voiceFor(phrase, settings)), phrase.language);
-      const got = await this.modelAudio(phrase, settings);
+      const got = await this.azureClip(phrase, settings);
       const kept = got && (await audioStore.getModel(key).catch(() => null));
       if (kept) {
         made += 1;
