@@ -1,11 +1,11 @@
 // Settings, the version panel and the storage line.
 
 import { COURSE_LANGUAGE, LESSONS } from "./content.js";
-import { library, settings, progress, audioStore, VOICES, RECALL_AFTER, azureVoiceFor, isElevenVoice } from "./store.js";
+import { library, settings, progress, audioStore, VOICES, RECALL_AFTER, azureVoiceFor, isElevenVoice, RestoreFailed } from "./store.js";
 import { speech } from "./speech.js";
 import { VERSION } from "./version.js";
 import { setupProgress } from "./setup.js";
-import { esc, homeLink, player, toast, view } from "./core.js";
+import { esc, homeLink, player, toast, view, openSheet, closeSheet } from "./core.js";
 import { render } from "./app.js";
 
 // ---------------------------------------------------------------- settings
@@ -179,11 +179,23 @@ export function renderSettings() {
       status.innerHTML = `Needs the speech key — <button class="link" data-open-setup>finish Setup</button>.`;
       return;
     }
-    await speech.prefetch(library.drillable(), settings, (done, total) => {
-      status.textContent = `${done} / ${total}`;
-    });
-    status.textContent = "Done — every lesson now works offline.";
-    showUsage();
+    const button = document.getElementById("s-prefetch");
+    if (button.disabled) return;
+    button.disabled = true;
+    try {
+      const { made, total, skipped } = await speech.prefetch(library.drillable(), settings, (done, total) => {
+        if (status.isConnected) status.textContent = `${done} / ${total}`;
+      });
+      if (!status.isConnected) return;
+      const others = skipped ? ` ${skipped} in the ElevenLabs voices come one at a time as you practise.` : "";
+      status.textContent =
+        made === total
+          ? `Done — ${made} phrases now work offline.${others}`
+          : `${made} of ${total} downloaded — the rest failed (no signal?). Try again later.${others}`;
+      showUsage();
+    } finally {
+      button.disabled = false;
+    }
   };
 
   document.getElementById("s-clear").onclick = async () => {
@@ -202,16 +214,48 @@ export function renderSettings() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
+  /* A restore replaces everything, so it says what it will replace first
+     (from Xerra's v181): the file is read and checked, the counts shown, and
+     nothing changes until Replace. One that fails part way is rolled back by
+     `importJSON`, and the page reloads to read the library as it was. */
   document.getElementById("s-import").onchange = async (event) => {
-    const file = event.target.files?.[0];
+    const input = event.target;
+    const file = input.files?.[0];
+    input.value = ""; // so the same file can be picked again
     if (!file) return;
+    let parsed;
     try {
-      library.importJSON(await file.text());
-      toast("Imported.");
-      render();
+      parsed = library.parseBackup(await file.text());
     } catch (error) {
       toast(`Import failed: ${error.message}`);
+      return;
     }
+    const count = (list) => (Array.isArray(list) ? list.length : 0);
+    openSheet(
+      "Replace everything?",
+      `<p>This replaces what is on the phone with the file.</p>
+       <p class="small" id="import-counts">
+         Own phrases: <b>${library.customPhrases.length}</b> now → <b>${count(parsed.customPhrases)}</b><br>
+         Recordings: <b>${library.attempts.length}</b> now → <b>${count(parsed.attempts)}</b>
+       </p>
+       <div class="btn-row">
+         <button class="btn" data-close-sheet>Cancel</button>
+         <button class="btn btn-danger" id="import-go">Replace</button>
+       </div>`
+    );
+    document.getElementById("import-go").onclick = (go) => {
+      go.target.disabled = true;
+      try {
+        library.importJSON(parsed);
+        closeSheet();
+        toast("Imported.");
+        render();
+      } catch (error) {
+        closeSheet();
+        toast(`Import failed: ${error.message}`);
+        if (error instanceof RestoreFailed) setTimeout(() => location.reload(), 2500);
+      }
+    };
   };
 
   showUsage();

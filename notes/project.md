@@ -222,3 +222,33 @@ differs from Dad's.
 `card-assistant.js` now puts `status` / `unreachable` on its errors so Setup
 can name the box to fix — the same divergence Dad-o-lingo made from Xerra's
 copy.
+
+---
+
+## v39: fixes from Xerra's code reviews (December 2026)
+
+Two outside reviews of Xerra (its `notes/reviews/`) found bugs in code this
+app shares. Ported here, the high-priority ones only:
+
+- **The microphone.** `Recorder.start()` could not be cancelled while it
+  waited for the mic, and `stopEverything` cancelled only a recorder already
+  recording — so a second tap on Record, or leaving the page, during that wait
+  left a live mic with nothing pointing at it. `audio.js`'s Recorder is
+  Xerra's again (verbatim, as the file is meant to be); `stopEverything`
+  cancels a starting recorder; the drill passes over the AbortError.
+- **Backup and saves.** `writeJSON` swallowed a full phone with a console
+  warning, and `importJSON` checked only that the lists were lists, then wrote
+  key after key — a failure part way left half a library and said
+  "Imported.". Now: `backupProblem` checks every record first; Settings shows
+  the counts with Replace / Cancel; a failed write rolls every `mumolingo.*` key
+  back (all of them, since a key the import created can hold the room the old
+  data needs) and reads it back; a refused save is toasted once a minute.
+- **The service worker** deleted every cache on the origin but its own —
+  the sister apps' too, against rule 10. It now deletes only `mumolingo-*`.
+- **Download all lesson audio** sent every card the mix gives an ElevenLabs
+  voice to the Worker — the family key, for the whole course in one tap. It
+  now downloads only what Azure says, counts a clip only once it reads back
+  from the cache, stops after five failures in a row, and says what it skipped.
+
+Checked by `tools/checks/review-fixes.js`, headless in Chromium against a fake
+Azure and a stubbed Worker; not tried on a phone.

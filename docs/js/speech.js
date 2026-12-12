@@ -190,13 +190,34 @@ export const speech = {
   },
 
   /** Warm the cache for a set of phrases so a session runs with no signal. */
+  /* Azure's phrases only (from Xerra's v181). With the mix on — the default —
+     `voiceFor` deals most cards to the ElevenLabs voices, and downloading the
+     lot would have charged the family key for every one of them in a single
+     tap. Those are skipped, not re-voiced: the drill plays the ElevenLabs clip
+     whenever it can, so an Azure copy would be a download for nothing. A
+     clip is counted only once it reads back from the cache, and five
+     failures in a row stop it (no signal, or a bad key). */
   async prefetch(phrases, settings, onProgress) {
-    const drillable = phrases.filter((p) => p.text?.trim());
+    const paid = (p) => elevenWanted(voiceFor(p, settings), settings);
+    const drillable = phrases.filter((p) => p.text?.trim() && !paid(p));
     let done = 0;
+    let made = 0;
+    let failedInARow = 0;
     for (const phrase of drillable) {
-      await this.modelAudio(phrase, settings);
+      const key = cacheKey(phrase.text, azureVoiceFor(voiceFor(phrase, settings)), phrase.language);
+      const got = await this.modelAudio(phrase, settings);
+      const kept = got && (await audioStore.getModel(key).catch(() => null));
+      if (kept) {
+        made += 1;
+        failedInARow = 0;
+      } else if (got) {
+        failedInARow = 0;
+      } else if (++failedInARow >= 5) {
+        break;
+      }
       onProgress?.(++done, drillable.length);
     }
+    return { made, total: drillable.length, skipped: phrases.length - drillable.length };
   },
 };
 
