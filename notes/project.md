@@ -290,3 +290,8 @@ Both are still filed and scored under the card. Pinned in
 `tools/checks/take-order.js`, which fails on v40. Xerra had the same code
 and got the same fix (its v185).
 
+Codex on Xerra's #178: with the counter also guarding the *score*, a retake that
+failed to start or was too short left the take on screen "scoring" for good.
+The counter now decides only whether a new take may be put up; a score goes
+to whichever take is on screen (`state.attempt.id`). `take-order.js` holds A's
+score back and cancels B: on the first version the screen stayed pending.

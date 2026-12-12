@@ -702,7 +702,10 @@ async function handleRecording({ blob, duration }, take) {
   }
 
   const result = await scoring.score(blob, phrase, settings);
-  if (!latest() || state.attempt?.id !== attempt.id) {
+  /* The score goes to the take on screen, whichever it is: the counter only
+     decides whether a *new* take may be put up (Codex, #178 — a retake that
+     failed or was too short left this one's score pending for good). */
+  if (!here() || state.attempt?.id !== attempt.id) {
     // Moved on: the take is still scored and kept, under its own card. The
     // spinner it raised goes, unless a newer take is being scored.
     if (shown && !state.attempt) state.scoringNow = false;
