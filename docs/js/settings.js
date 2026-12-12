@@ -238,6 +238,9 @@ export function renderSettings() {
          Own phrases: <b>${library.customPhrases.length}</b> now → <b>${count(parsed.customPhrases)}</b><br>
          Recordings: <b>${library.attempts.length}</b> now → <b>${count(parsed.attempts)}</b>
        </p>
+       ${parsed.app
+         ? ""
+         : `<p class="small" id="import-untagged"><b>This file doesn't say which app it came from</b> — backups made before v40 don't. Only replace if it is a Mum-o-lingo backup.</p>`}
        <div class="btn-row">
          <button class="btn" data-close-sheet>Cancel</button>
          <button class="btn btn-danger" id="import-go">Replace</button>

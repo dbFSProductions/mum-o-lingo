@@ -231,6 +231,9 @@ dependency); `run.sh` sets `NODE_PATH` to the global npm root.
 - `review-fixes.js`: the fixes from Xerra's reviews — the mic on a second
   tap, restore against the real storage quota, a refused save, the restore
   sheet, the cache filter, the download skipping ElevenLabs.
+- `codex-review.js`: Codex's review of that port — a backup names its app and
+  a sister app's is refused, a take finished after Skip stays with its card,
+  and the offline download never reaches ElevenLabs as its rest runs out.
 - `lib.js` has the helpers: `open()` (a fresh phone-sized page, service worker
   blocked, settings seeded under `mumolingo.settings`), `stubWorker()` (answer
   the card assistant), `fakeAzure` (a stand-in Speech SDK), `toneWav()`,
@@ -287,7 +290,7 @@ state below changed, update this one.
 
 ## State
 
-- **v39 / `mumolingo-v39`** — `js/version.js` first, `sw.js` second.
+- **v40 / `mumolingo-v40`** — `js/version.js` first, `sw.js` second.
 - Home is a red "Finish setting up" bar until Setup is done, the Match strip,
   then six tiles: Practice, Words, Sobre mí, Quick, Build, All Phrases; plus
   the streak and the cog.
@@ -332,3 +335,8 @@ state below changed, update this one.
   a restore replaces, and one that fails part way is rolled back; a refused
   save is toasted; the service worker clears only `mumolingo-*` caches;
   Download all lesson audio skips the ElevenLabs voices. `notes/project.md`.
+- v40: Codex's review of v39 — a backup says which app wrote it, and
+  a sister app's (or fin·o·lingo's) is refused; an untagged one is accepted
+  with a warning on the sheet. A take finished after Skip is filed and
+  scored against its own card; Download all lesson audio is Azure-only
+  (`azureClip`), whatever the ElevenLabs rest is doing. `notes/project.md`.

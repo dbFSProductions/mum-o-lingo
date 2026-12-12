@@ -252,3 +252,30 @@ app shares. Ported here, the high-priority ones only:
 
 Checked by `tools/checks/review-fixes.js`, headless in Chromium against a fake
 Azure and a stubbed Worker; not tried on a phone.
+
+## v40: Codex's review of the v39 port (December 2026)
+
+Codex read the merged port and found what Xerra itself had not been asked:
+
+- **A backup from a sister app replaced this one's library.** The four apps
+  keep much the same fields, so nothing told one app's file from another's.
+  A backup now carries `app` (the storage prefix, `mumolingo`) and `format`
+  (1). A file naming another app is refused by name; an untagged one shaped
+  like fin·o·lingo's (`phrases`) is refused too; an untagged one of this
+  app's shape is accepted — every backup before v40 is one — but the
+  Replace sheet says the file can't say where it came from. A newer format
+  is refused with "update first". Xerra does the same from its v184.
+- **A take finished after Skip was filed against the next card.** The port
+  of Xerra's v182 fix: `toggleRecording` reads the card, the question's
+  state and the model's melody before awaiting Stop; `handleRecording`
+  files and scores the take under its own card and only touches the screen
+  if that card is still showing.
+- **The offline download could still ask ElevenLabs.** Which cards were
+  ElevenLabs' was decided with the ten-minute rest in mind, then each clip
+  went through `modelAudio`, which checks the rest again: a batch started
+  during the rest asked ElevenLabs once it ran out. Now a card is ElevenLabs'
+  if its voice is and the card assistant is set up, and each clip is made by
+  `speech.azureClip`, which cannot reach the Worker.
+
+Pinned in `tools/checks/codex-review.js`, which fails on v39 for every
+finding above.
