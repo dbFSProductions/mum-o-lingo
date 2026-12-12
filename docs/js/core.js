@@ -247,7 +247,7 @@ export const COG_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="
 export function stopEverything() {
   player.stop();
   browserSpeech.stop();
-  if (state.recorder.isRecording) state.recorder.cancel();
+  if (state.recorder.isRecording || state.recorder.isStarting) state.recorder.cancel();
   clearInterval(state.levelTimer);
   state.levelTimer = null;
   clearInterval(state.matchTimer);

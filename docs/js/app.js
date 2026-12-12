@@ -7,8 +7,8 @@
 // Nothing is locked. Every node is open from the first launch — the ticks and
 // the streak record what Mum has done, they don't gate what she may do next.
 
-import { library, settings, progress, aboutMe, matchTally, buildTally } from "./store.js";
-import { state, stopEverything, view } from "./core.js";
+import { library, settings, progress, aboutMe, matchTally, buildTally, storageHealth } from "./store.js";
+import { state, stopEverything, view, toast } from "./core.js";
 import { renderAbout } from "./about.js";
 import { renderAdd, renderAddWord } from "./add.js";
 import { renderBuild, startBuild } from "./build.js";
@@ -100,6 +100,15 @@ export function render() {
 }
 
 // -------------------------------------------------------------------- boot
+
+/* A save the phone refused is said out loud, once a minute at most — it used
+   to be a console warning nobody would ever read (from Xerra's v181). */
+let lastSaveWarning = 0;
+storageHealth.onFailure = () => {
+  if (Date.now() - lastSaveWarning < 60_000) return;
+  lastSaveWarning = Date.now();
+  toast("Couldn't save — the phone's storage is full. Export a backup and clear some space.");
+};
 
 settings.load();
 library.load();

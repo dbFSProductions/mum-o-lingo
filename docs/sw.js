@@ -6,7 +6,7 @@
 
 // Bumped with VERSION in js/version.js — Settings shows the two side by side,
 // so forgetting one of them shows up as two different numbers on screen.
-const VERSION = "mumolingo-v38";
+const VERSION = "mumolingo-v39";
 const SHELL = [
   "./",
   "./index.html",
@@ -70,7 +70,12 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== VERSION).map((key) => caches.delete(key))))
+      /* Only this app's own old caches (from Xerra's v181). The sister apps
+         share this origin (CLAUDE.md rule 10), and deleting every other cache
+         emptied their offline copies whenever this one updated. */
+      .then((keys) =>
+        Promise.all(keys.filter((key) => key.startsWith("mumolingo-") && key !== VERSION).map((key) => caches.delete(key)))
+      )
       .then(() => self.clients.claim())
   );
 });

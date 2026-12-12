@@ -315,12 +315,69 @@ function readJSON(key, fallback) {
   }
 }
 
+/* A write the phone refuses (storage full, mostly) used to be a console
+   warning and nothing else: the screen showed the change, the phone never
+   kept it, and an import said "Imported." over a half-written library. Now
+   every failure is counted and handed to `storageHealth.onFailure`, which
+   the app points at a toast, and `importJSON` reads the count to know
+   whether to roll back. From Xerra's v181–v182. */
+export const storageHealth = {
+  failures: 0,
+  lastError: null,
+  onFailure: null,
+};
+
 function writeJSON(key, value) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    return true;
   } catch (error) {
     console.warn("Storage write failed", error);
+    storageHealth.failures += 1;
+    storageHealth.lastError = error;
+    try {
+      storageHealth.onFailure?.(key, error);
+    } catch {
+      // The reporter must never be the thing that breaks the save path.
+    }
+    return false;
   }
+}
+
+/** A restore that was rolled back: what is on disk is the library as it was. */
+export class RestoreFailed extends Error {}
+
+/* A backup is checked whole before any of it replaces anything — a null in
+   a list used to be stored and then stop the app at its next start. Returns
+   the problem, or null. */
+export function backupProblem(parsed) {
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return "That isn't a backup file.";
+  if (!Array.isArray(parsed.customPhrases) && !Array.isArray(parsed.attempts)) {
+    return "That doesn't look like a Mum-o-lingo backup.";
+  }
+  for (const field of ["customPhrases", "attempts", "favourites"]) {
+    if (parsed[field] !== undefined && !Array.isArray(parsed[field])) return `The ${field} in that file are damaged.`;
+  }
+  const ids = new Set();
+  for (const [i, phrase] of (parsed.customPhrases ?? []).entries()) {
+    const strings = ["deck", "translation", "focusNote", "picture", "sounds"];
+    const ok =
+      phrase && typeof phrase === "object" && typeof phrase.id === "string" && phrase.id && typeof phrase.text === "string" &&
+      !strings.some((key) => phrase[key] != null && typeof phrase[key] !== "string");
+    if (!ok) return `Phrase ${i + 1} in that file is damaged.`;
+    if (ids.has(phrase.id)) return `Two phrases in that file share an id (${phrase.id}).`;
+    ids.add(phrase.id);
+  }
+  for (const [i, attempt] of (parsed.attempts ?? []).entries()) {
+    if (!attempt || typeof attempt !== "object" || typeof attempt.id !== "string" || typeof attempt.phraseID !== "string") {
+      return `Attempt ${i + 1} in that file is damaged.`;
+    }
+  }
+  for (const key of ["overrides", "notes", "replies", "progress"]) {
+    const v = parsed[key];
+    if (v != null && (typeof v !== "object" || Array.isArray(v))) return `The ${key} in that file are damaged.`;
+  }
+  return null;
 }
 
 /* The one number the app shows and judges by: how the whole phrase went.
@@ -413,8 +470,15 @@ export const library = {
   replies: {}, // phrase id -> what you might hear back
 
   load() {
-    this.customPhrases = readJSON(KEYS.phrases, []);
-    this.attempts = readJSON(KEYS.attempts, []);
+    // Anything not shaped like a record is dropped at the door (from Xerra).
+    const own = readJSON(KEYS.phrases, []);
+    const attempts = readJSON(KEYS.attempts, []);
+    this.customPhrases = (Array.isArray(own) ? own : []).filter(
+      (p) => p && typeof p === "object" && typeof p.id === "string" && typeof p.text === "string"
+    );
+    this.attempts = (Array.isArray(attempts) ? attempts : []).filter(
+      (a) => a && typeof a === "object" && typeof a.phraseID === "string"
+    );
     this.favourites = readJSON(KEYS.favourites, []);
     this.overrides = readJSON(KEYS.overrides, {});
     this.notes = readJSON(KEYS.notes, {});
@@ -711,11 +775,61 @@ export const library = {
     );
   },
 
-  importJSON(text) {
-    const parsed = JSON.parse(text);
-    if (!Array.isArray(parsed.customPhrases) && !Array.isArray(parsed.attempts)) {
-      throw new Error("That doesn't look like a Mum-o-lingo backup.");
+  /** Read a backup without touching anything: the parsed file, or a thrown
+      reason. Settings shows its counts before `importJSON` commits it. */
+  parseBackup(text) {
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch {
+      throw new Error("That file isn't JSON.");
     }
+    const problem = backupProblem(parsed);
+    if (problem) throw new Error(problem);
+    return parsed;
+  },
+
+  /* All or nothing (from Xerra's v181–v182). Every `mumolingo.*` key is copied
+     first; if any write fails part way — a full phone, mostly — every
+     `mumolingo.*` key is cleared (a key the import created can hold the room
+     the old data needs), the copy goes back and is read back, and
+     RestoreFailed is thrown; Settings then reloads so memory matches disk. */
+  importJSON(text) {
+    const parsed = typeof text === "string" ? this.parseBackup(text) : text;
+    const mine = () => {
+      const keys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key?.startsWith("mumolingo.")) keys.push(key);
+      }
+      return keys;
+    };
+    const snapshot = Object.fromEntries(mine().map((key) => [key, localStorage.getItem(key)]));
+    const failuresBefore = storageHealth.failures;
+    try {
+      this.applyBackup(parsed);
+    } catch (error) {
+      storageHealth.failures += 1;
+      storageHealth.lastError = error;
+    }
+    if (storageHealth.failures === failuresBefore) return;
+    for (const key of mine()) localStorage.removeItem(key);
+    const lost = [];
+    for (const [key, value] of Object.entries(snapshot)) {
+      try {
+        localStorage.setItem(key, value);
+      } catch {
+        // Checked below.
+      }
+      if (localStorage.getItem(key) !== value) lost.push(key.replace("mumolingo.", ""));
+    }
+    if (lost.length) {
+      throw new RestoreFailed(`The phone ran out of room part way, and ${lost.join(", ")} could not be put back.`);
+    }
+    throw new RestoreFailed("The phone ran out of room part way, so nothing was changed.");
+  },
+
+  applyBackup(parsed) {
     this.customPhrases = Array.isArray(parsed.customPhrases) ? parsed.customPhrases : [];
     this.attempts = Array.isArray(parsed.attempts) ? parsed.attempts : [];
     // Older backups predate stars and edits; absent is empty, not an error.
