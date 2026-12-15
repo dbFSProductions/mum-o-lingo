@@ -229,7 +229,7 @@ dependency); `run.sh` sets `NODE_PATH` to the global npm root.
 - `build.js`: every sentence the frames make, every hint, a whole round, the
   tally and the square on home.
 - `content.js`: unique phrase ids, complete cards, the chicken lesson on the
-  path.
+  path, the stall's replies.
 - `build-say.js`: Build's *Now say it* — record, Yours, the score and the
   chips, nothing filed.
 - `review-fixes.js`: the fixes from Xerra's reviews — the mic on a second
@@ -295,7 +295,7 @@ state below changed, update this one.
 
 ## State
 
-- **v43 / `mumolingo-v43`** — `js/version.js` first, `sw.js` second.
+- **v44 / `mumolingo-v44`** — `js/version.js` first, `sw.js` second.
 - Home is a red "Finish setting up" bar until Setup is done, the Match strip,
   then six tiles: Practice, Words, Sobre mí, Quick, Build, All Phrases; plus
   the streak and the cog.
@@ -353,4 +353,7 @@ state below changed, update this one.
   that says it, and never filed. `notes/home-and-navigation.md`.
 - v43: *The chicken, cleaned* (`mercado-4`) — five cards for a whole chicken
   gutted and cleaned, the gizzards (*mollejas*) kept aside for stock.
+  `notes/content.md`.
+- v44: what she might hear back at the chicken stall — a course card may
+  carry `replies`, shown under it unless she has her own (`decorate`).
   `notes/content.md`.

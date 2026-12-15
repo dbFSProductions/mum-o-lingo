@@ -540,7 +540,9 @@ export const library = {
       ...(this.overrides[phrase.id] ?? {}),
       favourite: this.favourites.includes(phrase.id),
       notes: this.notes[phrase.id] ?? [],
-      replies: this.replies[phrase.id] ?? [],
+      /* Hers first (fetched from the assistant, or kept); else any the
+         course card carries (v44: the chicken stall's). */
+      replies: this.replies[phrase.id] ?? phrase.replies ?? [],
     };
   },
 
@@ -654,7 +656,7 @@ export const library = {
   },
 
   repliesFor(phraseID) {
-    return this.replies[phraseID] ?? [];
+    return this.replies[phraseID] ?? COURSE_PHRASES.find((p) => p.id === phraseID)?.replies ?? [];
   },
 
   addPhrase(phrase) {
