@@ -26,6 +26,7 @@ const KEYS = {
   aboutMe: "mumolingo.aboutMe",
   match: "mumolingo.match",
   build: "mumolingo.build",
+  reviewAside: "mumolingo.reviewAside",
 };
 
 // The fields an edit can touch. Course phrases are code, so editing one is
@@ -86,6 +87,18 @@ export const WORDS_DECK = "Words";
    migration to write. Xerra uses the same number; keep them in step. */
 export const RECALL_AFTER = 4;
 const RECALL_PASS = 75; // the same "understandable" line the lesson banner uses
+
+/* Review (v45), from Xerra — see `library.reviewOf`. The ladder in days: a
+   good day is a rung up, a day with a miss in it two rungs down, and three
+   miss days running rest the card a week. */
+const REVIEW_DAYS = [1, 2, 4, 8, 16, 32, 64];
+const REVIEW_STEP_BACK = 2;
+const REVIEW_REST_AFTER = 3;
+const REVIEW_REST_DAYS = 7;
+/* A card shown in Review and skipped is put away this many days. */
+export const REVIEW_ASIDE_DAYS = 3;
+/* The day's review: ten cards, a few minutes — Xerra's and Deb-o-lingo's. */
+export const REVIEW_CAP = 10;
 
 /* Dot in a box, or line — the shape of a past sentence, ported from Deb-o-lingo
    (which took it from Xerra). A **dot in a box** is an event with a shut box of
@@ -401,7 +414,7 @@ export function backupProblem(parsed) {
       return `Attempt ${i + 1} in that file is damaged.`;
     }
   }
-  for (const key of ["overrides", "notes", "replies", "progress"]) {
+  for (const key of ["overrides", "notes", "replies", "progress", "reviewAside"]) {
     const v = parsed[key];
     if (v != null && (typeof v !== "object" || Array.isArray(v))) return `The ${key} in that file are damaged.`;
   }
@@ -478,6 +491,12 @@ function localDay(date = new Date()) {
   return `${y}-${m}-${d}`;
 }
 
+/** A YYYY-MM-DD this many local days after another. */
+function dayPlus(day, days) {
+  const [y, m, d] = day.split("-").map(Number);
+  return localDay(new Date(y, m - 1, d + days));
+}
+
 // ------------------------------------------------------------------ library
 //
 // Custom phrases + attempts. Course phrases come in via content.js but share
@@ -511,6 +530,7 @@ export const library = {
     this.overrides = readJSON(KEYS.overrides, {});
     this.notes = readJSON(KEYS.notes, {});
     this.replies = readJSON(KEYS.replies, {});
+    this.loadAside(readJSON(KEYS.reviewAside, {}));
   },
 
   saveCustom() {
@@ -765,6 +785,146 @@ export const library = {
   recordAttempt(attempt) {
     this.attempts.push(attempt);
     this.saveAttempts();
+    // Said, so no longer put aside (it was, from the moment Review showed it).
+    if (this.aside[attempt.phraseID]) {
+      delete this.aside[attempt.phraseID];
+      this.saveAside();
+    }
+  },
+
+  // ---------------------------------------------------------------- review
+  //
+  /* Spaced repetition, from Xerra (its v131–v162), read off the attempts
+     rather than stored — a stored verdict drifts from the history it was
+     made from, and the attempts are already in the backup.
+
+     The history is read a day at a time, oldest first, and climbs a ladder:
+     every day the phrase was said well is a rung up (one day, two, four,
+     eight, up to about two months), and a day with a miss in it (a go under
+     75, the lesson banner's "understandable" line) is two rungs down —
+     sixteen days back to four, not back to one. Days rather than goes: four
+     good goes in one sitting are one act of remembering. A card missed on
+     three days running is rested a week, because by then daily repetition
+     is not what fixes it. A go with no score (no speech key, or scoring
+     failed) counts as said: she did say it.
+
+     A phrase never attempted has no review — it is new, and the path is
+     where new cards are met. Nothing here demotes level two. */
+  reviewOf(phraseID) {
+    const attempts = [...this.attemptsFor(phraseID)].sort(
+      (a, b) => new Date(a.recordedAt).getTime() - new Date(b.recordedAt).getTime()
+    );
+    if (!attempts.length) return null;
+    const daysMissed = new Map();
+    for (const attempt of attempts) {
+      const day = localDay(new Date(attempt.recordedAt));
+      const score = attemptScore(attempt);
+      const missed = score != null && score < RECALL_PASS;
+      daysMissed.set(day, (daysMissed.get(day) ?? false) || missed);
+    }
+    let rung = 0;
+    let missRun = 0;
+    for (const missed of daysMissed.values()) {
+      if (missed) {
+        rung = Math.max(0, rung - REVIEW_STEP_BACK);
+        missRun += 1;
+      } else {
+        rung = Math.min(rung + 1, REVIEW_DAYS.length);
+        missRun = 0;
+      }
+    }
+    const resting = missRun >= REVIEW_REST_AFTER;
+    const last = new Date(attempts[attempts.length - 1].recordedAt).getTime();
+    const interval = resting ? REVIEW_REST_DAYS : REVIEW_DAYS[Math.max(rung, 1) - 1];
+    /* Due from the start of a day, not to the minute: a card said at 18:40
+       is due from midnight, so a cup of tea at 08:00 finds it. */
+    const due = new Date(last);
+    due.setHours(0, 0, 0, 0);
+    due.setDate(due.getDate() + interval);
+    return { last, rung, interval, resting, dueAt: due.getTime() };
+  },
+
+  /** Every drillable phrase whose review has come round, most overdue first. */
+  due(now = Date.now()) {
+    const today = localDay(new Date(now));
+    return this.drillable()
+      .filter((phrase) => !this.isAside(phrase.id, today))
+      .map((phrase) => ({ phrase, review: this.reviewOf(phrase.id) }))
+      .filter(({ review }) => review && review.dueAt <= now)
+      .sort((a, b) => a.review.dueAt - b.review.dueAt || a.review.last - b.review.last)
+      .map(({ phrase }) => phrase);
+  },
+
+  /* What a Review session drills: the most overdue cards, topped up to `cap`
+     when fewer are due — first with cards she has met that are not due yet
+     (soonest first, none said today), then with the next cards on her path
+     she hasn't said yet, in course order (El pasado left out: it is off the
+     path). Xerra's top-up came from *"I'm sooooo bored of these 10
+     phrases"*; Mum's is in path order because she is a beginner, and the
+     next new card is the one she was going to meet anyway. Cards put aside
+     are left out of all three. The caller shuffles. */
+  reviewSession(cap, now = Date.now()) {
+    if (cap <= 0) return [];
+    const today = localDay(new Date(now));
+    const session = this.due(now).slice(0, cap);
+    if (session.length >= cap) return session;
+    const midnight = new Date(now);
+    midnight.setHours(0, 0, 0, 0);
+    const taken = new Set(session.map((p) => p.id));
+    const open = this.drillable().filter((p) => !taken.has(p.id) && !this.isAside(p.id, today));
+    const met = open
+      .map((phrase) => ({ phrase, review: this.reviewOf(phrase.id) }))
+      .filter(({ review }) => review && review.last < midnight.getTime())
+      .sort((a, b) => a.review.dueAt - b.review.dueAt)
+      .map(({ phrase }) => phrase);
+    const fresh = open.filter((p) => !this.attemptsFor(p.id).length && !String(p.lessonId ?? "").startsWith("pasado"));
+    return [...session, ...met, ...fresh].slice(0, cap);
+  },
+
+  /* Put aside: phrase id -> the local day it may come back (YYYY-MM-DD). A
+     card skipped in Review goes away three days, so the next session is not
+     the same ten again; saying it takes it back out (`recordAttempt`).
+     Stored, because it is a thing she did rather than something read off
+     the attempts; in the backup as `reviewAside`. */
+  aside: {},
+
+  loadAside(data) {
+    const today = localDay();
+    this.aside = {};
+    for (const [id, day] of Object.entries(data && typeof data === "object" && !Array.isArray(data) ? data : {})) {
+      if (typeof day === "string" && day > today) this.aside[id] = day;
+    }
+  },
+
+  saveAside() {
+    writeJSON(KEYS.reviewAside, this.aside);
+  },
+
+  isAside(phraseID, today = localDay()) {
+    const day = this.aside[phraseID];
+    return Boolean(day && day > today);
+  },
+
+  setAside(phraseIDs, days = REVIEW_ASIDE_DAYS) {
+    const until = dayPlus(localDay(), days);
+    for (const id of phraseIDs) this.aside[id] = until;
+    this.saveAside();
+  },
+
+  /* The cards done in Review today: said in a Review session (the attempt
+     carries `review: true`) or skipped there (put aside today). "Done" is
+     these reaching REVIEW_CAP, so the strip can say the day's review is
+     finished instead of offering ten more — Xerra's report: *"I do my 10 for
+     the day and it simply tells me I have 10 more and 80 waiting."* */
+  reviewedToday(now = Date.now()) {
+    const today = localDay(new Date(now));
+    const asideToday = dayPlus(today, REVIEW_ASIDE_DAYS);
+    const done = new Set();
+    for (const a of this.attempts) {
+      if (a.review && localDay(new Date(a.recordedAt)) === today) done.add(a.phraseID);
+    }
+    for (const [id, day] of Object.entries(this.aside)) if (day === asideToday) done.add(id);
+    return done.size;
   },
 
   updateAttempt(attempt) {
@@ -802,6 +962,8 @@ export const library = {
         match: matchTally.data(),
         // Build's tallies: sentences built, rounds, clean rounds.
         build: buildTally.data(),
+        // Review's put-aside cards (v45): skipped, back in three days.
+        reviewAside: this.aside,
       },
       null,
       2
@@ -880,6 +1042,8 @@ export const library = {
     // Backups from before Match have no tallies; keep what is here then.
     if (parsed.match && typeof parsed.match === "object") matchTally.replace(parsed.match);
     if (parsed.build && typeof parsed.build === "object") buildTally.replace(parsed.build);
+    this.loadAside(parsed.reviewAside);
+    this.saveAside();
     if (parsed.progress) {
       progress.lessons = parsed.progress.lessons ?? {};
       progress.streak = parsed.progress.streak ?? { count: 0, lastDay: null };
@@ -1073,6 +1237,18 @@ export const progress = {
    * Record a finished lesson. Returns { streakGrew } so the completion
    * screen knows whether to celebrate the flame.
    */
+  /* The day counts: the flame grows once a day, whatever lit it — a lesson
+     or, since v45, the day's review. Returns whether it grew. */
+  markDay() {
+    const today = localDay();
+    const yesterday = localDay(new Date(Date.now() - 86400000));
+    if (this.streak.lastDay === today) return false;
+    this.streak.count = this.streak.lastDay === yesterday ? this.streak.count + 1 : 1;
+    this.streak.lastDay = today;
+    this.save();
+    return true;
+  },
+
   completeLesson(lessonId, averageScore) {
     const entry = this.lessons[lessonId] ?? { completedAt: null, best: null, times: 0 };
     entry.completedAt = new Date().toISOString();

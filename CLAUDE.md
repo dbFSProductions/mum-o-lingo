@@ -84,7 +84,7 @@ module per page. Older notes that say "in app.js" mean one of these.
 | `match.js` | Match, the pairs game (ported from Deb-o-lingo, without her prizes). |
 | `build.js` | Build, the sentence game (ported from Deb-o-lingo at v38): frames from `FRAMES` in `content.js` filled with Palabras nouns; *Now say it* under a built line (from Xerra, v42). |
 | `setup.js` | Setup (ported from Dad-o-lingo at v38): the three steps, the `MUM1-` setup code, every check and its fix-it message. The keys are entered here and nowhere else. |
-| `drill.js` | `startLesson`, `startPractice`, `loadPhrase`, `renderDrill`, level two, the past-tense gate, recording, the banner, `deletePhrase`, `renderComplete`. |
+| `drill.js` | `startLesson`, `startPractice`, `startReview` / `reviewToday`, `loadPhrase`, `renderDrill`, level two, the past-tense gate, recording, the banner, `deletePhrase`, `renderComplete`. |
 | `score.js` | After an attempt: the comparison, the score card, the waveform and pitch canvases. |
 | `ask.js` | `cardChatPanel` (the ask box in the drill, the sheet and the Add review), `chatContext`, the kept notes. |
 | `replies.js` | "What might they say back?": showing, fetching and keeping replies. |
@@ -94,7 +94,7 @@ module per page. Older notes that say "in app.js" mean one of these.
 | `phrases.js` | All Phrases, the phrase sheet (`showPhrase`), the editor (`editPhrase`) and its AI rebuild. |
 | `about.js` | Sobre mí: the interview and the cards it writes. |
 | `settings.js` | Settings, the version panel, the storage line. |
-| `store.js` | All persisted data and its rules: `library`, `settings`, `progress`, `aboutMe`, `attemptScore`, `ASPECTS`, `genderOf`, `matchTally`, `buildTally`, IndexedDB. |
+| `store.js` | All persisted data and its rules: `library` (and Review's ladder, `reviewOf` / `reviewSession`), `settings`, `progress`, `aboutMe`, `attemptScore`, `ASPECTS`, `genderOf`, `matchTally`, `buildTally`, IndexedDB. |
 | `speech.js` | Azure synthesis and scoring, the browser-voice fallback. Same behaviour in all three apps. |
 | `audio.js` | Recorder, Player, the speech detector, waveform and pitch analysis. **Verbatim copy in all three apps.** |
 | `card-assistant.js` | The client for every Worker endpoint. Its errors carry `status` / `unreachable` for Setup (as in Dad-o-lingo). |
@@ -239,6 +239,8 @@ dependency); `run.sh` sets `NODE_PATH` to the global npm root.
   a sister app's is refused, a take finished after Skip stays with its card,
   and the offline download never reaches ElevenLabs as its rest runs out.
 - `take-order.js`: an older take finishing late leaves the newer on screen.
+- `review.js`: Review — the ladder, the day's ten, the strip, a session,
+  the flame, done for today, the backup.
 - `lib.js` has the helpers: `open()` (a fresh phone-sized page, service worker
   blocked, settings seeded under `mumolingo.settings`), `stubWorker()` (answer
   the card assistant), `fakeAzure` (a stand-in Speech SDK), `toneWav()`,
@@ -295,9 +297,9 @@ state below changed, update this one.
 
 ## State
 
-- **v44 / `mumolingo-v44`** — `js/version.js` first, `sw.js` second.
-- Home is a red "Finish setting up" bar until Setup is done, the Match strip,
-  then six tiles: Practice, Words, Sobre mí, Quick, Build, All Phrases; plus
+- **v45 / `mumolingo-v45`** — `js/version.js` first, `sw.js` second.
+- Home is a red "Finish setting up" bar until Setup is done, the Review
+  strip, the Match strip, then six tiles: Practice, Words, Sobre mí, Quick, Build, All Phrases; plus
   the streak and the cog.
 - The course is five units behind Practice (Saludos, El cava, El restaurante,
   El mercado — four lessons since v43 — La Navidad) and Palabras (six lessons, twenty-nine words)
@@ -333,7 +335,7 @@ state below changed, update this one.
   that the ElevenLabs voices answer); The Past's tile and its switch gone,
   Build (from Deb-o-lingo, with Mum's own frames) in its square.
   `notes/setup.md`, `notes/home-and-navigation.md`.
-- Not here, though Deb-o-lingo has them: Review, quiet mode, Prizes,
+- Not here, though Deb-o-lingo has them: quiet mode, Prizes,
   Stories. Not built anywhere: "Say it your way". `notes/project.md`.
 - v39: from Xerra's code reviews (its v181–v182) — a second tap on Record no
   longer leaves the mic open; a backup is checked whole, Settings shows what
@@ -357,3 +359,7 @@ state below changed, update this one.
 - v44: what she might hear back at the chicken stall — a course card may
   carry `replies`, shown under it unless she has her own (`decorate`).
   `notes/content.md`.
+- v45: Review, from Xerra — the day's ten (due on a ladder read off the
+  attempts, topped up with met then new cards in path order), a strip on
+  home above Match, skipped cards put aside three days, *done for today*,
+  and finishing it lights the flame. `notes/drill.md`.
