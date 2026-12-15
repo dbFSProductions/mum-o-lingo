@@ -1602,6 +1602,40 @@ input[type="range"] { width: 100%; accent-color: var(--green); }
   line-height: 1.35;
 }
 .build-hint[hidden] { display: none; }
+
+/* Now say it, under a built line — from Xerra's Build (its v167–v176).
+   Listen filled in the model's green, Yours the same size in her blue and
+   faded until there is a take: the colours of the two waveforms. */
+.say-box {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.say-label { font-size: 0.75rem; font-weight: 900; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); }
+.say-row { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.say-row .say-listen, .say-row .say-yours { flex: 1; min-height: 54px; font-size: 1rem; padding-left: 8px; padding-right: 8px; }
+.say-btn-main { display: inline-flex; align-items: center; gap: 7px; }
+.say-row .btn svg { width: 14px; height: 14px; fill: currentColor; }
+.say-row .say-yours[disabled] { opacity: 0.35; }
+.say-record { width: 60px; height: 60px; flex: none; box-shadow: 0 4px 0 var(--green-dark); }
+.say-record:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--green-dark); }
+.say-record.recording { box-shadow: 0 4px 0 var(--red-dark); }
+.say-record svg { width: 26px; height: 26px; }
+.say-record:disabled { opacity: 0.45; cursor: default; }
+.say-note { margin: 0; text-align: center; }
+.say-result { display: flex; align-items: center; gap: 12px; }
+.say-result:empty { display: none; }
+.say-result-text { display: grid; gap: 2px; font-size: 0.9rem; line-height: 1.4; }
+.say-result-text span { font-size: 0.82rem; overflow-wrap: anywhere; }
+.say-chips { margin-top: 2px; }
+.say-chip { display: inline-flex; align-items: center; gap: 5px; font: inherit; font-weight: 700; font-size: 0.92rem; }
+.say-chip svg { width: 10px; height: 10px; fill: currentColor; opacity: 0.6; }
+.say-chip b { margin-left: 2px; }
+.say-chip.busy { box-shadow: inset 0 0 0 2px var(--green); }
+.say-chip-note { margin: 0; text-align: center; }
 .build-why { margin: -8px 0 0; font-weight: 700; color: var(--text-2); }
 
 /* ---------------------------------------------------------------- setup
@@ -1642,4 +1676,4 @@ input[type="range"] { width: 100%; accent-color: var(--green); }
    one, which claims the page mid-load). This catches it whatever the route.
    Bump with VERSION in js/version.js and sw.js; checks/stale-css.js fails if
    the three disagree. */
-:root { --css-version: "v41"; }
+:root { --css-version: "v42"; }

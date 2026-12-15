@@ -201,3 +201,26 @@ the finished sentence comes from Azure. The tile's clip then came back last
 and cut the sentence off. `sayAloud` (core.js) now lets only its latest call
 play; an overtaken clip is cached but not played. Asserted in `build.js`,
 which fails without it.
+
+## v42: Build — Now say it
+
+Xerra's Build grew a *Now say it* box under a built line (its v167, asked
+for as *"a record and listen action after it is entered correctly, so I can
+practise saying the phrase"*; its chips at v168; its look at v173–v176).
+Brought here: Listen (filled green; the sentence is still said as it lands),
+the mic, and Yours (filled blue, the same size, faded until there is a take).
+Any number of goes, each replacing the last. Next waits while recording or
+scoring; Next, Finish and Home stop a take.
+
+Scored this app's way, not Xerra's: `attemptScore` on the take — the whole
+phrase, each word by its sounds. There is no model clip analysed here, so no
+melody; the words alone. The verdicts are `renderScore`'s; the weakest word is
+named under the same guards (none at or above `PASS_GREAT`, none when more
+than three tie). Each word is a chip with its score that says the word alone
+when tapped, slowly on a second tap of the same chip. Without the speech key
+she can record and play Yours; the note says scoring needs Setup.
+
+**Nothing is filed**: a built sentence is not a card, and level two is read
+off attempts by phrase id. `tools/checks/build-say.js` asserts the box, the
+equal buttons, no key / with key, a chip asking for its word alone, Next
+clearing the take, Home stopping one, and that no attempt is written.

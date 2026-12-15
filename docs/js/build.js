@@ -1,8 +1,13 @@
 // Build, the sentence game: an English prompt, a tray of Spanish tiles, put them in order.
 
-import { FRAMES } from "./content.js";
-import { library, settings, buildTally, genderOf } from "./store.js";
-import { esc, homeLink, normaliseSentence, sayAloud, shuffle, state, stopEverything, view } from "./core.js";
+import { COURSE_LANGUAGE, FRAMES } from "./content.js";
+import { library, settings, buildTally, genderOf, attemptScore, wordScore } from "./store.js";
+import {
+  PASS_GREAT, PASS_OK, PLAY_SVG, esc, homeLink, normaliseSentence, player, sayAloud, scoreClass, scoreColour, shuffle, state,
+  stopEverything, toast, view,
+} from "./core.js";
+import { Recorder } from "./audio.js";
+import { scoring } from "./speech.js";
 import { render } from "./app.js";
 
 /* Ported from Deb-o-lingo (her v69–v71) at v38, in The Past's square. There
@@ -278,9 +283,11 @@ function paintBuild() {
         game.solved
           ? `<p class="build-verdict">${verdict}</p>
              ${game.slipped ? `<p class="build-why">${articleReason(item)}</p>` : ""}
+             ${sayBlock(game)}
              <div class="btn-row">
-               <button class="btn btn-ghost" id="build-listen">Listen</button>
-               <button class="btn btn-primary" id="build-next">${game.index + 1 < game.items.length ? "Next" : "Finish"}</button>
+               <button class="btn btn-primary" id="build-next" ${game.hearing || state.recorder.isRecording ? "disabled" : ""}>${
+                 game.index + 1 < game.items.length ? "Next" : "Finish"
+               }</button>
              </div>`
           : `<div class="build-tray">${item.tiles
               .map((t) => (game.placed.includes(t.i) ? `<span class="build-tile build-gap" aria-hidden="true">${esc(t.text)}</span>` : tile(t, "tray")))
@@ -310,7 +317,191 @@ function paintBuild() {
   document.getElementById("build-next")?.addEventListener("click", nextBuild);
   const listen = document.getElementById("build-listen");
   listen?.addEventListener("click", () => sayAloud(listen, item.es));
+  document.getElementById("build-record")?.addEventListener("click", toggleSay);
+  card.querySelectorAll("[data-say-chip]").forEach((chip) => chip.addEventListener("click", () => sayChip(chip)));
+  document.getElementById("build-yours")?.addEventListener("click", () => {
+    if (!game.take?.blob) return;
+    stopEverything();
+    player.play(game.take.blob).catch(() => toast("Couldn't play that clip."));
+  });
   return card;
+}
+
+// ------------------------------------------------------------- say it
+
+/* Now say it — from Xerra's Build (its v167–v176), where it was asked for as
+   "a record and listen action after it is entered correctly, so I can
+   practise saying the phrase". Under the built line: Listen (the model,
+   filled green), the mic, and Yours (her last take, filled blue, faded until
+   there is one). With the Azure key a take is scored this app's way — the
+   whole phrase, each word by its sounds (`attemptScore`; there is no model
+   melody here, so the words alone) — and its words shown as chips, each of
+   which says its word when tapped (again for slow). Without the key she can
+   still hear herself. As many goes as she likes; each replaces the last.
+
+   Nothing is filed. A built sentence is not a card, and level two is read off
+   attempts by phrase id — the rule Build kept from the start. Next waits
+   while she records or it scores; leaving (Next, Home) stops a take. */
+const MIC_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a7 7 0 0 1-14 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 18v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>`;
+
+function sayBlock(game) {
+  const recording = state.recorder.isRecording;
+  return `
+    <div class="say-box">
+      <span class="say-label">Now say it</span>
+      <div class="say-row">
+        <button class="btn btn-primary say-listen" id="build-listen"><span class="say-btn-main">${PLAY_SVG}Listen</span></button>
+        <button class="record say-record${recording ? " recording" : ""}" id="build-record"
+                aria-label="${recording ? "Stop recording" : "Record yourself saying it"}" aria-pressed="${recording}"
+                ${game.hearing ? "disabled" : ""}>
+          <span class="record-ring"></span>${MIC_SVG}
+        </button>
+        <button class="btn btn-you say-yours" id="build-yours" ${game.take?.blob && !recording ? "" : "disabled"}><span class="say-btn-main">${PLAY_SVG}Yours</span></button>
+      </div>
+      <p class="tiny muted say-note" id="build-say-note">${esc(
+        game.sayNote ??
+          (settings.hasAzure
+            ? "Tap the mic, say it, tap again. As many goes as you like."
+            : "Tap the mic, say it, tap again, then play Yours. Scoring needs the speech key — finish Setup.")
+      )}</p>
+      <div id="build-say-result">${takeResult(game)}</div>
+    </div>`;
+}
+
+const sayable = (word) => String(word ?? "").replace(/^[¿¡"«“(]+|[.,!?;:…»"”)]+$/g, "");
+
+function takeResult(game) {
+  const scored = game.take?.scored;
+  if (!scored) return "";
+  const score = attemptScore(scored);
+  const words = (scored.words ?? [])
+    .map((word) => ({ word: word.word, score: wordScore(word) }))
+    .filter((word) => typeof word.score === "number");
+  const lowest = words.length ? Math.min(...words.map((w) => w.score)) : null;
+  const tied = lowest === null || lowest >= PASS_GREAT ? [] : words.filter((w) => w.score === lowest);
+  const weakest = tied.length > 3 ? [] : tied;
+  const verdict =
+    score == null
+      ? "Heard, not scored."
+      : score >= 95
+      ? "Lovely — say it just like that."
+      : score >= PASS_GREAT
+      ? "Really good. That would be understood without a second thought."
+      : score >= PASS_OK
+      ? "Good — understandable. The tinted words are the ones to polish."
+      : score >= 55
+      ? "Getting there. Play Listen again and copy the rhythm."
+      : "Early days with this one. Slow it down and go word by word.";
+  const circumference = 2 * Math.PI * 30;
+  const dial =
+    score == null
+      ? ""
+      : `<div class="dial">
+          <svg viewBox="0 0 68 68">
+            <circle cx="34" cy="34" r="30" fill="none" stroke="var(--line)" stroke-width="7"/>
+            <circle cx="34" cy="34" r="30" fill="none" stroke="${scoreColour(score)}" stroke-width="7" stroke-linecap="round"
+                    stroke-dasharray="${(score / 100) * circumference} ${circumference}"/>
+          </svg>
+          <div class="dial-value">${Math.round(score)}</div>
+        </div>`;
+  return `
+    <div class="say-result">
+      ${dial}
+      <div class="say-result-text">
+        <b>${verdict}</b>
+        ${weakest.length ? `<span class="muted">Weakest: ${weakest.map((w) => `“${esc(sayable(w.word))}”`).join(" and ")}</span>` : ""}
+        ${scored.transcript ? `<span class="muted">Heard: ${esc(scored.transcript)}</span>` : ""}
+      </div>
+    </div>
+    ${
+      words.length
+        ? `<div class="chips say-chips">${words
+            .map(
+              (w) =>
+                `<button class="chip say-chip ${scoreClass(w.score)}" data-say-chip="${esc(sayable(w.word))}" lang="es-ES"
+                         aria-label="Hear ${esc(sayable(w.word))}">${PLAY_SVG}${esc(sayable(w.word))} <b>${Math.round(w.score)}</b></button>`
+            )
+            .join("")}</div>
+           <p class="tiny muted say-chip-note">Tap a word to hear it; tap it again to hear it slowly.</p>`
+        : ""
+    }`;
+}
+
+/* A chip says its word alone (Xerra's v168): a second tap on the same chip
+   says it at Slow's rate, the next at full speed again — one control rather
+   than a row of Slow buttons under every chip. */
+function sayChip(chip) {
+  const game = state.build;
+  if (!game || state.recorder.isRecording) return;
+  const word = chip.dataset.sayChip;
+  const slow = game.lastChip === word && !game.lastChipSlow;
+  game.lastChip = word;
+  game.lastChipSlow = slow;
+  sayAloud(chip, word, "Couldn't play that word.", { rate: slow ? settings.slowRate : 1 });
+}
+
+async function toggleSay() {
+  const game = state.build;
+  if (!game?.solved || game.hearing) return;
+  const item = game.items[game.index];
+  const note = (text) => {
+    game.sayNote = text;
+    const el = document.getElementById("build-say-note");
+    if (el) el.textContent = text;
+  };
+  const still = () => state.build === game && game.items[game.index] === item && game.solved;
+  if (state.recorder.isRecording) {
+    clearInterval(state.levelTimer);
+    state.levelTimer = null;
+    game.hearing = true;
+    const result = await state.recorder.stop();
+    if (!still()) return;
+    if (!result) {
+      game.hearing = false;
+      game.sayNote = "Too short — try again.";
+      paintBuild();
+      return;
+    }
+    game.take = { blob: result.blob, scored: null };
+    if (!settings.hasAzure) {
+      game.hearing = false;
+      game.sayNote = "Play Yours to hear it beside Listen.";
+      paintBuild();
+      return;
+    }
+    game.sayNote = "Scoring…";
+    paintBuild();
+    const scored = await scoring.score(result.blob, { text: item.es, language: COURSE_LANGUAGE }, settings);
+    if (!still()) return;
+    game.hearing = false;
+    game.take.scored = scored;
+    game.sayNote = scored ? "Again? Tap the mic." : scoring.lastError || "Couldn't score that. Try again.";
+    paintBuild();
+    return;
+  }
+  stopEverything();
+  state.recorder = new Recorder();
+  try {
+    await state.recorder.start();
+  } catch (error) {
+    // Cancelled while waiting for the mic (a second tap, or leaving): not an error.
+    if (error?.name === "AbortError") return;
+    toast(
+      String(error?.name) === "NotAllowedError"
+        ? "Microphone blocked. Allow it in Safari's site settings."
+        : "Couldn't start recording."
+    );
+    return;
+  }
+  if (!still()) {
+    state.recorder.cancel();
+    return;
+  }
+  game.sayNote = null;
+  paintBuild();
+  const listening = () => note(`Listening… ${state.recorder.elapsed().toFixed(1)}s. Tap again when you've said it.`);
+  listening();
+  state.levelTimer = setInterval(listening, 100);
 }
 
 /* A tile says itself as it goes onto the line — asked for so that she hears
@@ -382,14 +573,16 @@ function solve() {
 function nextBuild() {
   const game = state.build;
   if (game.index + 1 >= game.items.length) {
+    stopEverything();
     game.finishedAt = Date.now();
     buildTally.recordBuildRound({ misses: game.misses });
     paintBuild();
-      return;
+    return;
   }
   stopEverything();
   Object.assign(game, {
     index: game.index + 1, placed: [], tries: 0, solved: false, shown: false, marks: null, hint: null, slipped: false,
+    take: null, hearing: false, sayNote: null, lastChip: null, lastChipSlow: false,
   });
   paintBuild();
 }
