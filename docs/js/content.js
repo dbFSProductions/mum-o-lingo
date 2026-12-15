@@ -549,6 +549,50 @@ export const COURSE = [
           },
         ],
       },
+      {
+        /* v43: the chicken as Mum actually wants it — whole, gutted and
+           cleaned, but with the gizzards kept back for stock. Its own lesson
+           after "Chicken, and paying" so both stay a cup of tea long. */
+        id: "mercado-4",
+        title: "The chicken, cleaned",
+        phrases: [
+          {
+            id: "mercado-4-1",
+            text: "Un pollo entero, limpio, por favor.",
+            translation: "A whole chicken, cleaned, please.",
+            focusNote:
+              "LIM-pyo, two syllables. At a pollería 'limpio' means gutted and cleaned, ready to cook — it's the one word that does the whole job.",
+          },
+          {
+            id: "mercado-4-2",
+            text: "Sí, limpio, pero guárdeme las mollejas.",
+            translation: "Yes, cleaned, but keep the gizzards for me.",
+            focusNote:
+              "The answer to '¿Se lo limpio?', which is what they'll ask. GWAR-de-me, stress on the first syllable as the accent shows; mo-YE-has, ll as 'y' and the j a throaty h.",
+          },
+          {
+            id: "mercado-4-3",
+            text: "Sin las tripas, por favor.",
+            translation: "Without the guts, please.",
+            focusNote:
+              "TREE-pas, with a single tapped r. Said alongside 'limpio' if you want to be doubly sure the insides go.",
+          },
+          {
+            id: "mercado-4-4",
+            text: "Las mollejas me las pone aparte.",
+            translation: "Put the gizzards aside for me.",
+            focusNote:
+              "a-PAR-te — 'aparte' is 'separately', so they come in their own little bag. 'Me las pone' runs together: me-las-PO-ne.",
+          },
+          {
+            id: "mercado-4-5",
+            text: "Son para hacer caldo.",
+            translation: "They're for making stock.",
+            focusNote:
+              "a-THER, silent h and the c as 'th'; KAL-do with a soft d. Saying why gets a nod of approval — and sometimes the neck thrown in too.",
+          },
+        ],
+      },
     ],
   },
   {
