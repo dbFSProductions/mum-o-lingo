@@ -518,6 +518,11 @@ export const COURSE = [
             translation: "A whole chicken, please.",
             focusNote:
               "PO-yo — ll as 'y' again, and nothing like the English 'pollo' you may have heard. 'Entero' has a single tapped r.",
+            replies: [
+              { text: "¿Se lo limpio?", translation: "Shall I clean it for you?" },
+              { text: "¿Lo quiere entero o troceado?", translation: "Do you want it whole or in pieces?" },
+              { text: "¿Lo quiere grande o pequeño?", translation: "Do you want a big one or a small one?" },
+            ],
           },
           {
             id: "mercado-3-2",
@@ -562,6 +567,11 @@ export const COURSE = [
             translation: "A whole chicken, cleaned, please.",
             focusNote:
               "LIM-pyo, two syllables. At a pollería 'limpio' means gutted and cleaned, ready to cook — it's the one word that does the whole job.",
+            replies: [
+              { text: "¿Le dejo los menudillos?", translation: "Shall I leave you the giblets?" },
+              { text: "¿Se lo preparo para asar?", translation: "Shall I get it ready for roasting?" },
+              { text: "Muy bien, un momentito.", translation: "Right, just a moment." },
+            ],
           },
           {
             id: "mercado-4-2",
@@ -569,6 +579,11 @@ export const COURSE = [
             translation: "Yes, cleaned, but keep the gizzards for me.",
             focusNote:
               "The answer to '¿Se lo limpio?', which is what they'll ask. GWAR-de-me, stress on the first syllable as the accent shows; mo-YE-has, ll as 'y' and the j a throaty h.",
+            replies: [
+              { text: "¿Y el hígado y el corazón también?", translation: "And the liver and the heart too?" },
+              { text: "¿Las quiere limpias?", translation: "Do you want them cleaned?" },
+              { text: "Vale, se las pongo en una bolsita.", translation: "OK, I'll put them in a little bag for you." },
+            ],
           },
           {
             id: "mercado-4-3",
@@ -576,6 +591,10 @@ export const COURSE = [
             translation: "Without the guts, please.",
             focusNote:
               "TREE-pas, with a single tapped r. Said alongside 'limpio' if you want to be doubly sure the insides go.",
+            replies: [
+              { text: "Sí, claro, se lo dejo limpio.", translation: "Yes, of course, I'll leave it clean." },
+              { text: "¿Le quito también la cabeza y las patas?", translation: "Shall I take the head and feet off too?" },
+            ],
           },
           {
             id: "mercado-4-4",
@@ -583,6 +602,10 @@ export const COURSE = [
             translation: "Put the gizzards aside for me.",
             focusNote:
               "a-PAR-te — 'aparte' is 'separately', so they come in their own little bag. 'Me las pone' runs together: me-las-PO-ne.",
+            replies: [
+              { text: "¿El cuello también?", translation: "The neck as well?" },
+              { text: "Ahí las tiene, en esta bolsa.", translation: "There you are, in this bag." },
+            ],
           },
           {
             id: "mercado-4-5",
@@ -590,6 +613,11 @@ export const COURSE = [
             translation: "They're for making stock.",
             focusNote:
               "a-THER, silent h and the c as 'th'; KAL-do with a soft d. Saying why gets a nod of approval — and sometimes the neck thrown in too.",
+            replies: [
+              { text: "¿Quiere unas carcasas para el caldo?", translation: "Do you want some carcasses for the stock?" },
+              { text: "Pues le pongo también el cuello.", translation: "Then I'll put the neck in too." },
+              { text: "¿Algo más?", translation: "Anything else?" },
+            ],
           },
         ],
       },

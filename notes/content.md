@@ -72,3 +72,32 @@ cards long:
 they are sweetbreads — not her case). The unit is now 5 / 3 / 3+1 lessons:
 El mercado has four. `tools/checks/content.js` asserts unique ids, complete
 cards, and that the lesson is on the path and opens.
+
+## v44 — What she might hear back at the chicken stall
+
+*"Add the phrases she might hear back at the stall."* Not new cards: the app
+already has the place for these — *You might hear back* under a card (and in
+its sheet), each line with a play button and *Keep as a card*. Until now it
+was only ever filled by asking the assistant. A course card may now carry
+`replies` (`{ text, translation }`) in `content.js`, and `decorate()` /
+`repliesFor()` read **hers first** (`library.replies`, fetched or kept),
+**then the card's**. So a list she fetches still replaces them, and clearing
+hers brings the course's back. They are code, so not in the backup.
+
+Written for the stall, in the `usted` the stallholder will use:
+
+- `mercado-3-1` (*Un pollo entero*): *¿Se lo limpio?*, *¿Lo quiere entero o
+  troceado?*, *¿Lo quiere grande o pequeño?*
+- `mercado-4-1`: *¿Le dejo los menudillos?*, *¿Se lo preparo para asar?*,
+  *Muy bien, un momentito.*
+- `mercado-4-2`: *¿Y el hígado y el corazón también?*, *¿Las quiere
+  limpias?*, *Vale, se las pongo en una bolsita.*
+- `mercado-4-3`: *Sí, claro, se lo dejo limpio.*, *¿Le quito también la
+  cabeza y las patas?* (Spanish stalls often leave both on.)
+- `mercado-4-4`: *¿El cuello también?*, *Ahí las tiene, en esta bolsa.*
+- `mercado-4-5`: *¿Quiere unas carcasas para el caldo?*, *Pues le pongo
+  también el cuello.*, *¿Algo más?* (answered by `mercado-3-3`).
+
+They sit behind the same gate as fetched replies: not while a level-two
+question stands. `tools/checks/content.js` asserts them, the drill showing
+them without asking the assistant, hers winning, and *Keep as a card*.
