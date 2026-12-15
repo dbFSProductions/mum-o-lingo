@@ -15,7 +15,7 @@ The course is built around one fortnight rather than a general syllabus: Mum
 and Dad flying out for Christmas, a fish restaurant, a market run for fish,
 cheese, ham and chicken, and cava — the only thing Mum drinks, which is why
 the drinks unit is a cava unit and not a coffee one. Five units of three
-lessons, five phrases each bar one: **Saludos**, **El cava**,
+lessons (El mercado four since v43), five phrases each bar one: **Saludos**, **El cava**,
 **El restaurante**, **El mercado**, **La Navidad**. When the trip is over,
 that fifth unit is the one to replace.
 
@@ -51,3 +51,24 @@ ticks and the streak record what Mum has done, they don't gate what she may do
 next. The old sequential unlocking and its "Unlock all" testing toggle are
 gone — don't reintroduce gating as a "fix" for the path looking uniformly
 available.
+
+## v43 — The chicken, cleaned
+
+*"Mum wants to order the whole chicken but obviously with the guts out and
+cleaned. But still wants the gizzards for stock. If we can split this into a
+few extra phrases."* A new lesson, **`mercado-4`, "The chicken, cleaned"**,
+after "Chicken, and paying" rather than squeezed into it, so both stay five
+cards long:
+
+- *Un pollo entero, limpio, por favor.* — at a pollería *limpio* is gutted
+  and cleaned, the one word that does it.
+- *Sí, limpio, pero guárdeme las mollejas.* — the answer to *¿Se lo limpio?*,
+  which is what she'll be asked.
+- *Sin las tripas, por favor.* — belt and braces.
+- *Las mollejas me las pone aparte.* — the gizzards in their own bag.
+- *Son para hacer caldo.* — why.
+
+*Mollejas* are gizzards at a chicken stall (at a butcher's, of veal or lamb,
+they are sweetbreads — not her case). The unit is now 5 / 3 / 3+1 lessons:
+El mercado has four. `tools/checks/content.js` asserts unique ids, complete
+cards, and that the lesson is on the path and opens.

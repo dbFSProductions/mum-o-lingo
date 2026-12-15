@@ -228,6 +228,8 @@ dependency); `run.sh` sets `NODE_PATH` to the global npm root.
   row (and its warning), the microphone, the banner, `#setup=` links.
 - `build.js`: every sentence the frames make, every hint, a whole round, the
   tally and the square on home.
+- `content.js`: unique phrase ids, complete cards, the chicken lesson on the
+  path.
 - `build-say.js`: Build's *Now say it* — record, Yours, the score and the
   chips, nothing filed.
 - `review-fixes.js`: the fixes from Xerra's reviews — the mic on a second
@@ -293,12 +295,12 @@ state below changed, update this one.
 
 ## State
 
-- **v42 / `mumolingo-v42`** — `js/version.js` first, `sw.js` second.
+- **v43 / `mumolingo-v43`** — `js/version.js` first, `sw.js` second.
 - Home is a red "Finish setting up" bar until Setup is done, the Match strip,
   then six tiles: Practice, Words, Sobre mí, Quick, Build, All Phrases; plus
   the streak and the cog.
 - The course is five units behind Practice (Saludos, El cava, El restaurante,
-  El mercado, La Navidad) and Palabras (six lessons, twenty-nine words)
+  El mercado — four lessons since v43 — La Navidad) and Palabras (six lessons, twenty-nine words)
   behind Words. El pasado (four lessons) has no tile since v38; its cards are
   in All Phrases, with no shape gate.
 - A fresh install opens on Setup. `notes/setup.md`.
@@ -349,3 +351,6 @@ state below changed, update this one.
 - v42: Build's *Now say it*, from Xerra — Listen, the mic and Yours under a
   built line; a take is scored the whole-phrase way with a chip per word
   that says it, and never filed. `notes/home-and-navigation.md`.
+- v43: *The chicken, cleaned* (`mercado-4`) — five cards for a whole chicken
+  gutted and cleaned, the gizzards (*mollejas*) kept aside for stock.
+  `notes/content.md`.
