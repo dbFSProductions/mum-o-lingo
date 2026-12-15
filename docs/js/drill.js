@@ -3,7 +3,7 @@
 import { COURSE_LANGUAGE } from "./content.js";
 import {
   library, settings, progress, audioStore, uid, RECALL_AFTER, attemptScore, ASPECTS, aspectOf,
-  aspectChoices,
+  aspectChoices, REVIEW_CAP,
 } from "./store.js";
 import { Recorder, analyse } from "./audio.js";
 import { speech, browserSpeech, scoring } from "./speech.js";
@@ -54,6 +54,46 @@ export function startPractice(queueOverride = null) {
     index: 0,
     results: [],
     practice: true,
+  };
+  state.stage = "drill";
+  loadPhrase();
+}
+
+/* Review (v45), from Xerra: the day's ten — what has come round on the
+   ladder (`library.reviewOf`), topped up with cards she has met and then the
+   next new ones (`library.reviewSession`). Cards done in Review today come
+   off the ten, and at ten it is done for the day. One reader for the strip
+   and the session, so what the strip says is what Start starts. */
+export function reviewToday(now = Date.now()) {
+  const doneToday = library.reviewedToday(now);
+  const done = doneToday >= REVIEW_CAP;
+  const due = library.due(now);
+  /* Once the ten are done the strip still starts a round — ten more to keep
+     her hand in — but says the day is done rather than counting a backlog. */
+  const cards = library.reviewSession(done ? REVIEW_CAP : REVIEW_CAP - doneToday, now);
+  // By id: every read builds fresh decorated copies, so objects never match.
+  const dueIds = new Set(due.map((p) => p.id));
+  const dueIn = cards.filter((p) => dueIds.has(p.id)).length;
+  return { cards, doneToday, done, dueIn, due: due.length };
+}
+
+export function startReview() {
+  stopEverything();
+  const { cards } = reviewToday();
+  if (!cards.length) {
+    toast("Nothing to review yet — do a lesson first.");
+    return;
+  }
+  state.lesson = {
+    id: "review",
+    title: "Review",
+    color: "var(--purple)",
+    colorDark: "var(--purple-dark)",
+    queue: shuffle([...cards]),
+    index: 0,
+    results: [],
+    practice: true,
+    review: true,
   };
   state.stage = "drill";
   loadPhrase();
@@ -338,6 +378,8 @@ export function renderDrill() {
   });
   document.getElementById("skip")?.addEventListener("click", () => {
     stopEverything();
+    /* Skipped in Review: away three days, so tomorrow is not the same ten. */
+    if (lesson.review) library.setAside([phrase.id]);
     advance({ skipped: true, score: null });
   });
   document.getElementById("banner-retry")?.addEventListener("click", () => {
@@ -497,10 +539,14 @@ function finishLesson() {
   let streakGrew = false;
   if (!lesson.practice) {
     ({ streakGrew } = progress.completeLesson(lesson.id, average));
+  } else if (lesson.review && lesson.results.some((r) => !r.skipped)) {
+    /* The day's review lights the flame as a lesson does (v45): the point
+       is to come back every day, and a review is a day's practice. */
+    streakGrew = progress.markDay();
   }
 
   state.celebration = {
-    title: lesson.practice ? "¡Repaso completado!" : "¡Lección completada!",
+    title: lesson.review ? "¡Repaso del día hecho!" : lesson.practice ? "¡Repaso completado!" : "¡Lección completada!",
     phrases: lesson.queue.length,
     average,
     streak: progress.currentStreak(),
@@ -611,6 +657,7 @@ async function toggleRecording() {
       peeked: state.peeked,
       modelPitch: state.modelAnalysis?.pitch ?? null,
       seq: takeSeq,
+      review: Boolean(state.lesson?.review),
     };
     const result = await state.recorder.stop();
     if (!result) {
@@ -675,6 +722,8 @@ async function handleRecording({ blob, duration }, take) {
     transcript: null,
     words: [],
     engine: "Not scored",
+    // Said in Review: it counts toward the day's ten (`reviewedToday`).
+    ...(take.review ? { review: true } : {}),
   };
 
   await audioStore.putRecording(attempt.id, blob);

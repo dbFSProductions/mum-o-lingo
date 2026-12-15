@@ -148,3 +148,41 @@ mean 92, guiri 57 and all under 75, impression 41.
 learner's own best will sit wherever it sits.
 
 Xerra keeps the weakest word.
+
+## v45 — Review, from Xerra
+
+*"Add the review section to mum-o-lingo. Help her practice regularly."*
+Review was one of the things Deb-o-lingo and Xerra had and this app did not
+(`notes/project.md`). Ported from Xerra's (its v131–v162), on this app's
+score and shape:
+
+- **The ladder** (`library.reviewOf`), read off the attempts, never stored.
+  A day at a time: a good day one rung up (1, 2, 4, 8, 16, 32, 64 days), a
+  day with a miss in it (a go under 75, `RECALL_PASS`) two rungs down, and
+  three miss days running rest the card a week. Due from midnight. A go with
+  no score counts as said. A card never said has no review.
+- **The day's ten** (`reviewSession`, `reviewToday` in drill.js): what is
+  due, most overdue first; topped up with cards met before and not said
+  today (soonest due first); then the next unsaid cards **in path order**
+  — not at random as in Xerra, because Mum is a beginner and the next new
+  card is the one she would meet anyway. El pasado is left out (off the
+  path). Shuffled when it starts.
+- **Put aside**: Skip in Review puts the card away three days, so tomorrow
+  is not the same ten (`library.aside`, stored as `mumolingo.reviewAside`,
+  in the backup as `reviewAside`). Saying it takes it back out.
+- **Done for today**: a go said in Review carries `review: true`; those and
+  today's skips count toward the ten (`reviewedToday`). At ten the strip says
+  *Done for today ✓ — tap for a few more*, never a backlog count.
+- **The strip** is the first thing under the parrot, above Match, purple,
+  always there: *10 cards · 2 come back today*, *10 cards to keep your hand
+  in*, *4 more to finish today's ten*.
+- **The flame**: finishing the day's review lights the day as a lesson does
+  (`progress.markDay`), if at least one card was said — the point is coming
+  back every day. Repaso and Favourites still don't.
+- Level two still applies inside Review: a card that is ready is asked from
+  memory, as in a lesson.
+
+Not ported: Xerra's three ways of asking a due card, Weak spots, retiring a
+card, the Daily Review size setting, queued-first seed cards. Checked by
+`tools/checks/review.js` (ladder, the ten, the strip, a session, the flame,
+done for today, the backup), against the fake Azure and microphone.

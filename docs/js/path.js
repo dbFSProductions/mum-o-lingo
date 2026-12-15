@@ -6,7 +6,7 @@ import {
   COG_SVG, STAR_SVG, esc, flameSVG, homeLink, parrotSVG, shuffle, state, stopEverything, toast, view,
 } from "./core.js";
 import { render } from "./app.js";
-import { startLesson, startPractice } from "./drill.js";
+import { reviewToday, startLesson, startPractice, startReview } from "./drill.js";
 import { setupProgress } from "./setup.js";
 
 // -------------------------------------------------------------------- path
@@ -267,6 +267,7 @@ export function renderPath(section = null) {
              <div class="bubble">${esc(greeting)}</div>
            </div>
 
+           ${reviewStrip()}
            ${matchStrip()}
            ${tiles()}`
     }
@@ -330,6 +331,8 @@ export function renderPath(section = null) {
     })
   );
 
+  document.getElementById("review-strip")?.addEventListener("click", startReview);
+
   const practice = document.getElementById("practice");
   if (practice) practice.onclick = () => startPractice();
 
@@ -340,8 +343,8 @@ export function renderPath(section = null) {
   document.getElementById("streak")?.addEventListener("click", () =>
     toast(
       streak > 0
-        ? `${streak} day${streak === 1 ? "" : "s"} in a row. One lesson a day keeps it burning.`
-        : "Finish a lesson to light the flame."
+        ? `${streak} day${streak === 1 ? "" : "s"} in a row. A lesson or the day's review keeps it burning.`
+        : "Finish a lesson or the day's review to light the flame."
     )
   );
 
@@ -377,6 +380,33 @@ export function renderPath(section = null) {
      would hang off the end, and a strip reads as what it is — a game beside
      the course, not a part of it. Gold, the colour of the match pills. It
      carries `data-open-match`, handled by the delegated listener in app.js. */
+  /* Review (v45): the first thing under the parrot, always there, saying
+     only what Start starts — the day's ten, how many of them have come round
+     — and, once the ten are done, that today is done. A backlog count is
+     never the headline (Xerra's v162: it read as homework). Purple, the
+     colour of the session's progress bar. */
+  function reviewStrip() {
+    const r = reviewToday();
+    if (!r.cards.length) return "";
+    const n = r.cards.length;
+    const sub = r.done
+      ? "Done for today ✓ — tap for a few more"
+      : r.doneToday
+      ? `${n} more to finish today's ten`
+      : r.dueIn
+      ? `${n} cards · ${r.dueIn} come back today`
+      : `${n} cards to keep your hand in`;
+    return `
+      <button class="match-strip review-strip ${r.done ? "done" : ""}" id="review-strip" aria-label="Review: ${esc(sub)}">
+        <span class="match-strip-mark review-strip-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4.5h-4.5"/></svg></span>
+        <span class="match-strip-main">
+          <span class="match-strip-title">Review</span>
+          <span class="match-strip-sub" id="review-strip-sub">${esc(sub)}</span>
+        </span>
+        <span class="match-strip-go review-strip-go">${r.done ? "More ›" : "Start ›"}</span>
+      </button>`;
+  }
+
   function matchStrip() {
     const total = matchTally.total;
     return `

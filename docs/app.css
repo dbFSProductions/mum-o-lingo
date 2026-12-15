@@ -1541,6 +1541,13 @@ input[type="range"] { width: 100%; accent-color: var(--green); }
 .match-strip-sub { font-size: 0.8rem; font-weight: 700; color: var(--text-2); }
 .match-strip-go { font-weight: 900; font-size: 0.85rem; white-space: nowrap; color: var(--amber); }
 
+/* Review's strip (v45): Match's shape in purple, above it. */
+.review-strip { border-left-color: var(--purple); margin-bottom: 10px; }
+.review-strip-mark { background: var(--purple); }
+.review-strip-mark svg { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.review-strip-go { color: var(--purple-ink); }
+.review-strip.done .review-strip-sub, .review-strip.done .match-strip-sub { color: var(--green-dark); }
+
 /* ------------------------------------------------------------------ build
    Build, the sentence game (js/build.js), from Deb-o-lingo at v38. */
 
@@ -1676,4 +1683,4 @@ input[type="range"] { width: 100%; accent-color: var(--green); }
    one, which claims the page mid-load). This catches it whatever the route.
    Bump with VERSION in js/version.js and sw.js; checks/stale-css.js fails if
    the three disagree. */
-:root { --css-version: "v44"; }
+:root { --css-version: "v45"; }
