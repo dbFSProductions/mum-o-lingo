@@ -82,7 +82,7 @@ module per page. Older notes that say "in app.js" mean one of these.
 | `core.js` | Shared by everything: `view`, `state`, `player`, `esc`, `toast`, sheets, `armDelete`, `sayAloud`, `noVoice`, `starButton`, `homeLink`, `stopEverything`, `normaliseSentence`, `PASS_GREAT` / `PASS_OK`, the icons and the parrot. **Imports no page module.** |
 | `path.js` | The home tiles and the path: `renderPath(section)`, `TILE_UNITS`, `PRACTICE`, `SECTION_TITLES`, the generated units (Lo tuyo, Sobre mí, Your words), `pathUnits` / `unitsFor` / `allUnits`, `findLesson`. |
 | `match.js` | Match, the pairs game (ported from Deb-o-lingo, without her prizes). |
-| `build.js` | Build, the sentence game (ported from Deb-o-lingo at v38): frames from `FRAMES` in `content.js` filled with Palabras nouns. |
+| `build.js` | Build, the sentence game (ported from Deb-o-lingo at v38): frames from `FRAMES` in `content.js` filled with Palabras nouns; *Now say it* under a built line (from Xerra, v42). |
 | `setup.js` | Setup (ported from Dad-o-lingo at v38): the three steps, the `MUM1-` setup code, every check and its fix-it message. The keys are entered here and nowhere else. |
 | `drill.js` | `startLesson`, `startPractice`, `loadPhrase`, `renderDrill`, level two, the past-tense gate, recording, the banner, `deletePhrase`, `renderComplete`. |
 | `score.js` | After an attempt: the comparison, the score card, the waveform and pitch canvases. |
@@ -228,6 +228,8 @@ dependency); `run.sh` sets `NODE_PATH` to the global npm root.
   row (and its warning), the microphone, the banner, `#setup=` links.
 - `build.js`: every sentence the frames make, every hint, a whole round, the
   tally and the square on home.
+- `build-say.js`: Build's *Now say it* — record, Yours, the score and the
+  chips, nothing filed.
 - `review-fixes.js`: the fixes from Xerra's reviews — the mic on a second
   tap, restore against the real storage quota, a refused save, the restore
   sheet, the cache filter, the download skipping ElevenLabs.
@@ -291,7 +293,7 @@ state below changed, update this one.
 
 ## State
 
-- **v41 / `mumolingo-v41`** — `js/version.js` first, `sw.js` second.
+- **v42 / `mumolingo-v42`** — `js/version.js` first, `sw.js` second.
 - Home is a red "Finish setting up" bar until Setup is done, the Match strip,
   then six tiles: Practice, Words, Sobre mí, Quick, Build, All Phrases; plus
   the streak and the cog.
@@ -344,3 +346,6 @@ state below changed, update this one.
 - v41: a take that finishes after a newer take has started is filed
   and scored but never replaces the newer one on screen (`takeSeq`).
   `notes/project.md`.
+- v42: Build's *Now say it*, from Xerra — Listen, the mic and Yours under a
+  built line; a take is scored the whole-phrase way with a chip per word
+  that says it, and never filed. `notes/home-and-navigation.md`.
