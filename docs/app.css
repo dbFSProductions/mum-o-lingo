@@ -542,6 +542,8 @@ button { font: inherit; }
   transition: transform 0.06s, box-shadow 0.06s;
 }
 .tile:active { transform: translateY(3px); box-shadow: none !important; }
+/* An odd number of squares (five since v46): the last spans the row. */
+.tiles > .tile:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 96px; }
 .tile-mark { display: block; margin-bottom: auto; }
 .tile-mark svg {
   width: 26px;
@@ -1683,4 +1685,4 @@ input[type="range"] { width: 100%; accent-color: var(--green); }
    one, which claims the page mid-load). This catches it whatever the route.
    Bump with VERSION in js/version.js and sw.js; checks/stale-css.js fails if
    the three disagree. */
-:root { --css-version: "v45"; }
+:root { --css-version: "v46"; }

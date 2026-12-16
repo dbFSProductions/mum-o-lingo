@@ -92,7 +92,6 @@ module per page. Older notes that say "in app.js" mean one of these.
 | `add.js` | Add a word (`renderAddWord`) and Add a card (`renderAdd`). |
 | `quick.js` | Quick: the ask box and the card it saves. |
 | `phrases.js` | All Phrases, the phrase sheet (`showPhrase`), the editor (`editPhrase`) and its AI rebuild. |
-| `about.js` | Sobre mí: the interview and the cards it writes. |
 | `settings.js` | Settings, the version panel, the storage line. |
 | `store.js` | All persisted data and its rules: `library` (and Review's ladder, `reviewOf` / `reviewSession`), `settings`, `progress`, `aboutMe`, `attemptScore`, `ASPECTS`, `genderOf`, `matchTally`, `buildTally`, IndexedDB. |
 | `speech.js` | Azure synthesis and scoring, the browser-voice fallback. Same behaviour in all three apps. |
@@ -297,9 +296,9 @@ state below changed, update this one.
 
 ## State
 
-- **v45 / `mumolingo-v45`** — `js/version.js` first, `sw.js` second.
+- **v46 / `mumolingo-v46`** — `js/version.js` first, `sw.js` second.
 - Home is a red "Finish setting up" bar until Setup is done, the Review
-  strip, the Match strip, then six tiles: Practice, Words, Sobre mí, Quick, Build, All Phrases; plus
+  strip, the Match strip, then five tiles: Practice, Words, Quick, Build, and All Phrases across the foot; plus
   the streak and the cog.
 - The course is five units behind Practice (Saludos, El cava, El restaurante,
   El mercado — four lessons since v43 — La Navidad) and Palabras (six lessons, twenty-nine words)
@@ -363,3 +362,6 @@ state below changed, update this one.
   attempts, topped up with met then new cards in path order), a strip on
   home above Match, skipped cards put aside three days, *done for today*,
   and finishing it lights the flame. `notes/drill.md`.
+- v46: Sobre mí removed — no square, no interview; the cards it wrote stay
+  in All Phrases and Review, and the `aboutMe` store stays in the backup.
+  `notes/about-me.md`.

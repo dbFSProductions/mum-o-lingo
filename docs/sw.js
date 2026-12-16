@@ -6,7 +6,7 @@
 
 // Bumped with VERSION in js/version.js — Settings shows the two side by side,
 // so forgetting one of them shows up as two different numbers on screen.
-const VERSION = "mumolingo-v45";
+const VERSION = "mumolingo-v46";
 const SHELL = [
   "./",
   "./index.html",
@@ -15,7 +15,6 @@ const SHELL = [
   "./js/app.js",
   "./js/build.js",
   "./js/setup.js",
-  "./js/about.js",
   "./js/add.js",
   "./js/ask.js",
   "./js/core.js",

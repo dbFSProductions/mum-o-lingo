@@ -81,26 +81,6 @@ export const cardAssistant = {
     });
   },
 
-  /* The Sobre mí interview. Two calls, one conversation: /interview asks the
-     next English question, /about-cards turns the whole transcript into cards.
-     Split for the same reason replies are split off card generation — writing
-     a batch of cards is the big slow call and asking one question is not, so
-     they have to be able to fail separately. How many a batch holds is the
-     Worker's to decide; this client saves whatever comes back. */
-  interview(payload, settings) {
-    return request("/interview", settings, {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
-  },
-
-  aboutCards(payload, settings) {
-    return request("/about-cards", settings, {
-      method: "POST",
-      body: JSON.stringify(payload),
-    });
-  },
-
   /* The keyword picture, drawn. The biggest and slowest thing the Worker
      makes, and the only one that comes back as bytes rather than words — which
      is exactly why it is an endpoint of its own rather than a field on
