@@ -57,12 +57,12 @@ const recordingAzure = `(${fakeAzure})();
   ok(jamon?.es === "¿Cuánto cuesta el jamón?" && jamon.en === "How much is the ham?", `¿Cuánto cuesta el jamón?: ${jamon?.es}`);
   ok(all.length >= 25, `enough sentences to vary a round: ${all.length}`);
 
-  // Home: Build has The Past's square; still six.
+  // Home: Build has The Past's square; five since Sobre mí went (v46).
   await page.waitForSelector(".tile");
-  ok((await page.$$(".tile")).length === 6, "six squares");
+  ok((await page.$$(".tile")).length === 5, "five squares");
   ok(!(await page.$('.tile[data-section="past"]')), "The Past is not a square any more");
   const order = await page.$$eval(".tile", (els) => els.map((e) => e.querySelector(".tile-title").textContent));
-  ok(order[4] === "Build", `Build is the fifth square, where The Past was: ${order}`);
+  ok(order.join() === "Practice,Words,Quick,Build,All Phrases", `the squares in order: ${order}`);
   ok(/Build a sentence/.test(await page.textContent("[data-open-build]")), "the square invites a first sentence");
 
   // A round.

@@ -99,3 +99,18 @@ and they are the answer to "AI-generated content from life context".
 Xerra has all of this except the reset-button point, in the same shape. Keep
 them in step; the divergences that are deliberate are the deck-vs-unit shape
 (it has a deck list, this has a path) and the Spanish name.
+
+## Removed (v46)
+
+Sobre mí's square, page and interview are gone. The Gemini credit behind the
+shared Worker ran out in December 2026 (most of it spent by a code-review
+workflow in another repo), and this was the page Mum met the failure on; it
+was also the least used thing on home. The owner asked for it out of the
+family apps.
+
+What went: `about.js`, its route in `app.js`, the square in `path.js`,
+`interview` / `aboutCards` in `card-assistant.js`, and its precache line.
+What stayed, on purpose: `ABOUT_DECK` and the cards already written under it
+(green in All Phrases, and in Review once said), the `aboutMe` store and its
+place in the backup, so an old backup still restores whole. The Worker's
+`/interview` and `/about-cards` are untouched — fin·o·lingo still uses them.
