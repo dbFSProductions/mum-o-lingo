@@ -19,7 +19,8 @@ const { ok, done } = tally("content");
   const order = mercado.lessons.map((l) => l.id);
   ok(order.join() === "mercado-1,mercado-2,mercado-3,mercado-4", `the chicken lesson follows Chicken, and paying: ${order}`);
   const chicken = mercado.lessons[3];
-  ok(chicken.phrases.length === 5, "five cards, a cup of tea");
+  ok(chicken.phrases.length === 6, "five cards and the liver and heart (v47)");
+  ok(chicken.phrases.at(-1).id === "mercado-4-6" && /hígado y el corazón/.test(chicken.phrases.at(-1).text), "the liver and heart, appended");
   ok(chicken.phrases.some((p) => /mollejas/.test(p.text) && /gizzards/.test(p.translation)), "the gizzards are kept");
   ok(chicken.phrases.some((p) => /caldo/.test(p.text) && /stock/.test(p.translation)), "for stock");
   ok(chicken.phrases.some((p) => /limpio/.test(p.text)), "cleaned");
@@ -64,6 +65,16 @@ const { ok, done } = tally("content");
   await page.waitForSelector('.drill-replies [data-keep="0"][disabled]');
   const kept = await page.evaluate(async () => (await import("./js/store.js")).library.ownPhrases().map((p) => p.text));
   ok(kept.includes("¿Le dejo los menudillos?"), `kept as her own card: ${kept}`);
+  // v47: the liver and heart is a course card now, so its reply reads as kept.
+  const liver = await page.evaluate(async () => {
+    const { library } = await import("./js/store.js");
+    const { repliesBlock } = await import("./js/replies.js");
+    const box = document.createElement("div");
+    box.innerHTML = repliesBlock(library.phraseById("mercado-4-2").replies);
+    return [...box.querySelectorAll(".reply")].map((li) => [li.querySelector(".reply-text").textContent, li.querySelector("[data-keep]").disabled]);
+  });
+  ok(liver.some(([text, kept]) => /hígado/.test(text) && kept) && liver.filter(([, kept]) => kept).length === 1,
+    `the liver and heart reply says Kept, the others don't: ${JSON.stringify(liver)}`);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/stall-replies.png`, fullPage: true });
   await done(browser, errors);
 })();

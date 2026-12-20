@@ -13,6 +13,10 @@ import { deletePhrase, startPractice } from "./drill.js";
 import { genderField, pictureBlock, wirePicture, wirePictureAI } from "./pictures.js";
 import { fetchReplies, repliesBlock, wireReplies } from "./replies.js";
 
+// Which banners on All Phrases are open, by key. Kept for as long as the app
+// is open, so coming back from a card finds the page as she left it.
+const openFolds = new Set();
+
 export function renderPhrases() {
   const all = library.allPhrases();
   const captures = library.captures();
@@ -22,8 +26,8 @@ export function renderPhrases() {
       <div class="wordmark">Phrases</div>
       ${homeLink()}
     </header>
-    <p class="muted section-intro">${all.length} card${all.length === 1 ? "" : "s"} — the whole course plus your own,
-      all of it open.</p>
+    <p class="muted section-intro">${all.length} card${all.length === 1 ? "" : "s"} — the whole course plus your own.
+      Tap a heading to open it.</p>
     <button class="btn section-add" data-open-add>Add a card</button>
     <label class="field"><input type="search" id="search" placeholder="Search"></label>
     <div id="phrase-list"></div>`;
@@ -46,17 +50,18 @@ export function renderPhrases() {
       (phrase.sounds ?? "").toLowerCase().includes(query);
 
     const sections = [];
+    const searching = Boolean(query);
 
     // Order: what she starred, then what still needs finishing, then her own
     // cards, then the course in its own order.
     const starred = library.favouritePhrases().filter(match);
     if (starred.length) {
-      sections.push(group("Favourites", starred, "var(--gold)", "var(--gold-dark)", "#4b4b4b"));
+      sections.push(group("favourites", "Favourites", starred, "var(--gold)", "var(--gold-dark)", "#4b4b4b"));
     }
 
     const pending = captures.filter(match);
     if (pending.length) {
-      sections.push(group("Jotted down — needs the Spanish", pending, "var(--orange)", "var(--orange-dark)"));
+      sections.push(group("captures", "Jotted down — needs the Spanish", pending, "var(--orange)", "var(--orange-dark)"));
     }
 
     const own = library
@@ -64,7 +69,7 @@ export function renderPhrases() {
       .filter((p) => p.text.trim() && p.deck !== ABOUT_DECK)
       .filter(match);
     if (own.length) {
-      sections.push(group("Mum's own phrases", own, "var(--blue)", "var(--blue-dark)"));
+      sections.push(group("own", "Mum's own phrases", own, "var(--blue)", "var(--blue-dark)"));
     }
 
     const about = library
@@ -72,21 +77,70 @@ export function renderPhrases() {
       .filter((p) => p.text.trim() && p.deck === ABOUT_DECK)
       .filter(match);
     if (about.length) {
-      sections.push(group(esc(ABOUT_DECK), about, "var(--green)", "var(--green-dark)"));
+      sections.push(group("about", esc(ABOUT_DECK), about, "var(--green)", "var(--green-dark)"));
     }
 
+    // A course unit folds twice: the unit opens onto its lessons, each lesson
+    // onto its cards.
     for (const unit of COURSE) {
+      const lessons = [];
+      let count = 0;
       for (const lesson of unit.lessons) {
         const inLesson = lesson.phrases
           .map((p) => library.decorate({ ...p, language: COURSE_LANGUAGE }))
           .filter(match);
         if (!inLesson.length) continue;
-        sections.push(group(`${esc(unit.title)} · ${esc(lesson.title)}`, inLesson, unit.color, unit.colorDark));
+        count += inLesson.length;
+        lessons.push(group(`lesson:${lesson.id}`, esc(lesson.title), inLesson, unit.color, unit.colorDark, "#ffffff", true));
       }
+      if (!lessons.length) continue;
+      sections.push(fold(`unit:${unit.id}`, esc(unit.title), count, lessons.join(""), unit.color, unit.colorDark));
+    }
+
+    /* Each group wears a colour, the way every deck in Xerra does: a one-row
+       banner in the group's colour, then rows striped with it. A course lesson
+       takes its unit's colour off the path, so a lesson looks the same here as
+       its banner does there; Favourites are gold and Sobre mí green, as their
+       tiles were; own phrases are blue, and a jotted-down capture takes the
+       orange of the Add page it is still waiting to be finished on. Gold takes
+       dark lettering, as the tile does. A lesson inside its unit is the same
+       colour, a step smaller and indented. */
+    function group(key, title, phrases, hue, hueDark, on = "#ffffff", sub = false) {
+      return fold(key, title, phrases.length,
+        `<div class="rows rows-spaced">${phrases.map((p) => rowFor(p, hue)).join("")}</div>`,
+        hue, hueDark, on, sub);
+    }
+
+    /* The concertina. Everything starts folded, so the page opens as a short
+       list of coloured banners; what she opens stays open (`openFolds`, for as
+       long as the app is open) through a star, the sheet and back. A search
+       opens every fold that has a match, without touching what she had open. */
+    function fold(key, title, count, body, hue, hueDark, on = "#ffffff", sub = false) {
+      const open = searching || openFolds.has(key);
+      return `
+        <div class="fold${sub ? " fold-sub" : ""}" style="--hue:${hue};--hue-dark:${hueDark};--hue-on:${on}">
+          <button class="list-banner fold-head" data-fold="${esc(key)}" aria-expanded="${open}">
+            <span class="list-banner-name">${title}</span>
+            <span class="list-banner-count">${count}<span class="fold-chev" aria-hidden="true">›</span></span>
+          </button>
+          <div class="fold-body"${open ? "" : " hidden"}>${body}</div>
+        </div>`;
     }
 
     const list = document.getElementById("phrase-list");
     list.innerHTML = sections.join("") || `<div class="empty"><p>Nothing matches.</p></div>`;
+
+    list.querySelectorAll("[data-fold]").forEach((head) =>
+      head.addEventListener("click", () => {
+        const body = head.nextElementSibling;
+        const opening = body.hidden;
+        body.hidden = !opening;
+        head.setAttribute("aria-expanded", String(opening));
+        if (searching) return;
+        if (opening) openFolds.add(head.dataset.fold);
+        else openFolds.delete(head.dataset.fold);
+      })
+    );
 
     list.querySelectorAll("[data-phrase]").forEach((button) =>
       button.addEventListener("click", () => {
@@ -108,22 +162,6 @@ export function renderPhrases() {
         paint(query);
       })
     );
-  }
-
-  /* Each group wears a colour, the way every deck in Xerra does: a one-row
-     banner in the group's colour, then rows striped with it. A course lesson
-     takes its unit's colour off the path, so a lesson looks the same here as
-     its banner does there; Favourites are gold and Sobre mí green, as their
-     tiles are; own phrases are blue, and a jotted-down capture takes the
-     orange of the Add page it is still waiting to be finished on. Gold takes
-     dark lettering, as the tile does. */
-  function group(title, phrases, hue, hueDark, on = "#ffffff") {
-    return `
-      <div class="list-banner" style="--hue:${hue};--hue-dark:${hueDark};--hue-on:${on}">
-        <span class="list-banner-name">${title}</span>
-        <span class="list-banner-count">${phrases.length}</span>
-      </div>
-      <div class="rows rows-spaced">${phrases.map((p) => rowFor(p, hue)).join("")}</div>`;
   }
 
   function rowFor(phrase, hue) {

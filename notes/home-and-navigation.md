@@ -224,3 +224,23 @@ she can record and play Yours; the note says scoring needs Setup.
 off attempts by phrase id. `tools/checks/build-say.js` asserts the box, the
 equal buttons, no key / with key, a chip asking for its word alone, Next
 clearing the take, Home stopping one, and that no attempt is written.
+
+## All Phrases folds up (v47)
+
+Asked for as *"concertina the sections and phrases on the all phrases page"*.
+At 130 cards the page was one long scroll of banners and rows. Now every
+banner is a button and everything starts folded, so the page opens as a short
+column of coloured headings. Favourites, Jotted down and Mum's own open
+straight onto their cards; a course unit folds twice — it opens onto its
+lessons (a step smaller, indented, in a wash of the unit's colour rather than
+its fill, so the two levels read apart), and each lesson onto its cards. A
+unit's count is the sum of its lessons'.
+
+What she opens stays open (`openFolds` in `phrases.js`, a module-level set,
+so for as long as the app is open — not saved): starring a card repaints the
+list and must not snap it shut, and coming back from a card should find the
+page as she left it. A search opens every fold that has a match, so results
+never hide behind a tap, and taps made while searching are not remembered;
+clearing the search goes back to what was open before. Toggling flips
+`hidden` on the one body rather than repainting (`.fold-body[hidden]` has its
+own `display: none`, the `.sheet` trap). `tools/checks/phrases-fold.js`.

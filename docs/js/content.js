@@ -619,6 +619,17 @@ export const COURSE = [
               { text: "¿Algo más?", translation: "Anything else?" },
             ],
           },
+          {
+            /* v47: the stallholder's question under mercado-4-2, as a card of
+               its own. Mum had kept it with Keep as a card and deleted it;
+               here it ships with the course and cannot be lost with the
+               phone's data. */
+            id: "mercado-4-6",
+            text: "¿Y el hígado y el corazón también?",
+            translation: "And the liver and the heart too?",
+            focusNote:
+              "EE-ga-do: silent h, and the d soft, nearly a 'th'. ko-ra-THON, the z as 'th' and the stress at the end, as the accent shows. Let it rise on 'también': it's a question.",
+          },
         ],
       },
     ],
