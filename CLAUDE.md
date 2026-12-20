@@ -238,6 +238,8 @@ dependency); `run.sh` sets `NODE_PATH` to the global npm root.
   a sister app's is refused, a take finished after Skip stays with its card,
   and the offline download never reaches ElevenLabs as its rest runs out.
 - `take-order.js`: an older take finishing late leaves the newer on screen.
+- `phrases-fold.js`: All Phrases' concertina — folded at first, unit then
+  lesson, kept open through a star and a trip away, opened by a search.
 - `review.js`: Review — the ladder, the day's ten, the strip, a session,
   the flame, done for today, the backup.
 - `lib.js` has the helpers: `open()` (a fresh phone-sized page, service worker
@@ -296,7 +298,7 @@ state below changed, update this one.
 
 ## State
 
-- **v46 / `mumolingo-v46`** — `js/version.js` first, `sw.js` second.
+- **v47 / `mumolingo-v47`** — `js/version.js` first, `sw.js` second.
 - Home is a red "Finish setting up" bar until Setup is done, the Review
   strip, the Match strip, then five tiles: Practice, Words, Quick, Build, and All Phrases across the foot; plus
   the streak and the cog.
@@ -365,3 +367,6 @@ state below changed, update this one.
 - v46: Sobre mí removed — no square, no interview; the cards it wrote stay
   in All Phrases and Review, and the `aboutMe` store stays in the backup.
   `notes/about-me.md`.
+- v47: All Phrases folds like a concertina — every section starts closed, a
+  course unit opens onto its lessons and a lesson onto its cards; a search
+  opens whatever matches. `notes/home-and-navigation.md`.

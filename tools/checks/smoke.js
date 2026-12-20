@@ -136,7 +136,7 @@ const WORKER_ROUTES = {
   // All Phrases: search, the sheet, the editor; then Add a card to the review.
   await home();
   await page.click('[data-section="phrases"]');
-  await page.waitForSelector("#phrase-list [data-phrase]");
+  await page.waitForSelector("#phrase-list [data-fold]");
   await page.fill("#search", "por favor");
   await page.click("#phrase-list [data-phrase]");
   await page.waitForSelector("#p-edit");

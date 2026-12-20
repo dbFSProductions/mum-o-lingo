@@ -393,6 +393,38 @@ p { margin: 0 0 10px; }
 .list-banner-name { font-weight: 900; font-size: 1.02rem; overflow-wrap: anywhere; }
 .list-banner-count { flex: none; font-size: 0.82rem; font-weight: 800; opacity: 0.9; }
 
+/* All Phrases folds like a concertina: each banner is a button that opens
+   its cards (a course unit opens onto its lessons first). The banner keeps
+   its slab and gains a press; the chevron turns down when open. A lesson
+   inside a unit is a step smaller, indented, and in a wash of the colour
+   rather than the fill, so the two levels read apart. */
+.fold { margin-top: 12px; }
+.fold:first-child { margin-top: 0; }
+.fold-head {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  text-align: left;
+  cursor: pointer;
+  align-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+.fold-head:active { transform: translateY(4px); box-shadow: 0 0 0 var(--hue-dark); }
+.fold-chev { display: inline-block; margin-left: 10px; font-size: 1.2rem; line-height: 1; transition: transform 0.15s; }
+.fold-head[aria-expanded="true"] .fold-chev { transform: rotate(90deg); }
+.fold-body { margin-top: 12px; }
+.fold-body[hidden] { display: none; }
+.fold-sub { margin-left: 14px; }
+.fold-sub .fold-head {
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--hue) 16%, var(--surface));
+  color: var(--text);
+  border: 2px solid var(--hue);
+  box-shadow: 0 3px 0 var(--hue);
+}
+.fold-sub .fold-head:active { box-shadow: 0 0 0 var(--hue); transform: translateY(3px); }
+.fold-sub .list-banner-name { font-size: 0.96rem; }
+
 .section-label {
   font-size: 0.76rem;
   text-transform: uppercase;
@@ -1685,4 +1717,4 @@ input[type="range"] { width: 100%; accent-color: var(--green); }
    one, which claims the page mid-load). This catches it whatever the route.
    Bump with VERSION in js/version.js and sw.js; checks/stale-css.js fails if
    the three disagree. */
-:root { --css-version: "v46"; }
+:root { --css-version: "v47"; }
