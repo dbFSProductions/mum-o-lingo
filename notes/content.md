@@ -101,3 +101,22 @@ Written for the stall, in the `usted` the stallholder will use:
 They sit behind the same gate as fetched replies: not while a level-two
 question stands. `tools/checks/content.js` asserts them, the drill showing
 them without asking the assistant, hers winning, and *Keep as a card*.
+
+## v47 — The liver and heart as a card
+
+*"We recently added a line about hearts and livers, for some reason that line
+alone was only playing in the phone voice. I deleted it. Can you re-add it."*
+The line is v44's reply under `mercado-4-2`, *¿Y el hígado y el corazón
+también?*. A reply can't be deleted, so what went was the card she had made
+from it with *Keep as a card*: hers, on the phone only, out of reach of the
+repo. Re-added as a course card instead, **`mercado-4-6`**, appended to *The
+chicken, cleaned* (six cards now, like `cava-3`), with a focusNote. Being in
+the course, it ships with the app and can't be lost with the phone's data;
+the reply stays where it was and now reads *Kept as a card ✓*.
+
+The phone voice was not explained. With the voices mixed the line is dealt
+Immaculada (ElevenLabs; 26 other course lines have her too), with Elvira
+standing in. The browser voice is only reached when *both* give nothing back
+(`modelAudio` returns null), and neither failure is cached, so the next
+press asks again. If it recurs, the drill shows Azure's error in red under
+the card (`speech.lastError`), and that message is the thing to look at.

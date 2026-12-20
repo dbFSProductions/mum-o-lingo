@@ -369,4 +369,6 @@ state below changed, update this one.
   `notes/about-me.md`.
 - v47: All Phrases folds like a concertina — every section starts closed, a
   course unit opens onto its lessons and a lesson onto its cards; a search
-  opens whatever matches. `notes/home-and-navigation.md`.
+  opens whatever matches. `notes/home-and-navigation.md`. And the liver and
+  heart (`mercado-4-6`), the stall's reply as a card of its own.
+  `notes/content.md`.
