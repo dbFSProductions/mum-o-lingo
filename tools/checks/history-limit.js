@@ -1,5 +1,5 @@
 // The newest five goes of each phrase are kept and older ones folded into a
-// summary (from Xerra's v187). What is read off the history — level two, the
+// summary (from Xerra's v190). What is read off the history — level two, the
 // best score, Review and the prizes where the app has them — must read as it
 // did over the whole of it; the recordings go with the goes; a phone that is
 // already full must come back to life; and a restore or a delete the phone

@@ -240,6 +240,11 @@ dependency); `run.sh` sets `NODE_PATH` to the global npm root.
 - `history-limit.js`: five goes a phrase, with the same level and Review as
   the whole history gives; a full phone rescued; refused deletes and restores.
 - `take-order.js`: an older take finishing late leaves the newer on screen.
+- `ui-refresh.js`: dark-mode lettering measured, the festive look starting and
+  ending with the app left open, its ribbon, and nothing scrolling sideways.
+- `drill-fixes.js`: the bugs from Xerra's December 2026 review that were here
+  too — the Record button mid-take, silent goes, a full phone, sound after
+  leaving a page, an English-only word.
 - `phrases-fold.js`: All Phrases' concertina — folded at first, unit then
   lesson, kept open through a star and a trip away, opened by a search.
 - `review.js`: Review — the ladder, the day's ten, the strip, a session,
@@ -300,7 +305,7 @@ state below changed, update this one.
 
 ## State
 
-- **v49 / `mumolingo-v49`** — `js/version.js` first, `sw.js` second.
+- **v50 / `mumolingo-v50`** — `js/version.js` first, `sw.js` second.
 - Home is a red "Finish setting up" bar until Setup is done, the Review
   strip, the Match strip, then five tiles: Practice, Words, Quick, Build, and All Phrases across the foot; plus
   the streak and the cog.
@@ -374,7 +379,16 @@ state below changed, update this one.
   opens whatever matches. `notes/home-and-navigation.md`. And the liver and
   heart (`mercado-4-6`), the stall's reply as a card of its own.
   `notes/content.md`.
-- v49: the newest five goes of each phrase are kept, older ones folded into
+- v48: Warm Mediterranean & Tactile UI refresh (Plus Jakarta Sans + Fraunces
+  vendored fonts, elevated cards, fixed Review strip contrast) plus
+  auto-expiring seasonal festive overlay (Dec 15 – Jan 11: Navidad / Año Nuevo /
+  Reyes, Perico's golden Three Kings crown, `?festive=0 | xmas | newyear | kings`
+  preview switches).
+- v49: bugs shared with Xerra (its v189) — the Record button follows the
+  recorder, a go Azure heard nothing in no longer counts (`scoringFailed`),
+  sound asked for on a page you have left is dropped (`soundTicket`).
+  `notes/drill.md`.
+- v50: the newest five goes of each phrase are kept, older ones folded into
   `library.past` so levels and Review don't change; a delete or a
   restore the phone refuses changes nothing (backup format 2). From Xerra's
-  v187. `notes/project.md`.
+  v190. `notes/project.md`.

@@ -396,7 +396,7 @@ export class RestoreFailed extends Error {}
    refused; one that names none was written before the tag, and Settings says
    it cannot tell where it came from. */
 export const BACKUP_APP = "mumolingo";
-/* 2 (v49): older goes arrive folded in `past`. An app that didn't know the
+/* 2 (v50): older goes arrive folded in `past`. An app that didn't know the
    field would drop them, and the levels with them, so it must refuse the file.
    Format 1 is still read. */
 export const BACKUP_FORMAT = 2;
@@ -543,6 +543,12 @@ export function attemptScore(attempt) {
   const heard = (attempt?.words ?? []).some((w) => w.errorType !== "Omission" && w.errorType !== "Insertion");
   if (typeof melody !== "number" || !heard) return words;
   return Math.max(0, words - MELODY_WEIGHT * Math.max(0, MELODY_FREE - melody));
+}
+
+/** True when Azure ran and heard no speech. A go that could not be scored for
+    any other reason (no key, no signal) is not marked and still counts as said. */
+export function attemptScoringFailed(attempt) {
+  return Boolean(attempt?.scoringFailed);
 }
 
 export function uid() {
@@ -924,7 +930,7 @@ export const library = {
 
   /* Every go used to be kept for good, words, sounds and recording, at about
      1 KB each in a store of about 5 MB: a few thousand goes in, the phone was
-     full and nothing saved (v49, from Xerra's v187). Now the newest
+     full and nothing saved (v50, from Xerra's v190). Now the newest
      ATTEMPTS_KEEP of each phrase are kept. Everything said today stays until
      tomorrow as well: a score may still be on its way. The sound-by-sound
      detail goes after its day (`slimWord`).
@@ -1018,7 +1024,8 @@ export const library = {
 
   /* Attempts that counted. A scored attempt counts if it passed; an unscored
      one counts on its own, because with no Azure key there is no score to
-     judge it by and a card would otherwise never leave level one. */
+     judge it by and a card would otherwise never leave level one. A go Azure
+     heard nothing in was not said, so it never counts. */
   goodAttempts(phraseID) {
     return (this.past[phraseID]?.good ?? 0) + this.attemptsFor(phraseID).filter((a) => wasHeard(a) && !isMiss(a)).length;
   },
@@ -1123,7 +1130,7 @@ export const library = {
       .filter(({ review }) => review && review.last < midnight.getTime())
       .sort((a, b) => a.review.dueAt - b.review.dueAt)
       .map(({ phrase }) => phrase);
-    const fresh = open.filter((p) => !this.attemptsFor(p.id).length && !this.past[p.id]?.last && !String(p.lessonId ?? "").startsWith("pasado"));
+    const fresh = open.filter((p) => this.attemptsFor(p.id).every(attemptScoringFailed) && !this.past[p.id]?.last && !String(p.lessonId ?? "").startsWith("pasado"));
     return [...session, ...met, ...fresh].slice(0, cap);
   },
 
@@ -1151,6 +1158,15 @@ export const library = {
     return Boolean(day && day > today);
   },
 
+  /** Has this card had a go today? One that has is not put aside when it is
+      shown again: its own result already says when it is due. */
+  saidToday(phraseID, now = Date.now()) {
+    const today = localDay(new Date(now));
+    return this.attempts.some(
+      (a) => a.phraseID === phraseID && !attemptScoringFailed(a) && localDay(new Date(a.recordedAt)) === today
+    );
+  },
+
   setAside(phraseIDs, days = REVIEW_ASIDE_DAYS) {
     const until = dayPlus(localDay(), days);
     for (const id of phraseIDs) this.aside[id] = until;
@@ -1167,7 +1183,8 @@ export const library = {
     const asideToday = dayPlus(today, REVIEW_ASIDE_DAYS);
     const done = new Set();
     for (const a of this.attempts) {
-      if (a.review && localDay(new Date(a.recordedAt)) === today) done.add(a.phraseID);
+      // A go Azure heard nothing in was not said, so it is not one of the ten.
+      if (a.review && !attemptScoringFailed(a) && localDay(new Date(a.recordedAt)) === today) done.add(a.phraseID);
     }
     for (const [id, day] of Object.entries(this.aside)) if (day === asideToday) done.add(id);
     return done.size;

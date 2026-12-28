@@ -296,9 +296,9 @@ The counter now decides only whether a new take may be put up; a score goes
 to whichever take is on screen (`state.attempt.id`). `take-order.js` holds A's
 score back and cancels B: on the first version the screen stayed pending.
 
-## v49 — the history has a limit, and a refused save changes nothing
+## v50 — the history has a limit, and a refused save changes nothing
 
-From Xerra's v187, after its review of 28 December 2026 (*"We should be able to
+From Xerra's v190, after its review of 28 December 2026 (*"We should be able to
 purge old attempts, there's no point keeping recordings beyond 5 old"*).
 
 **The newest five goes of each phrase are kept**, and everything from today
