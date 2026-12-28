@@ -245,6 +245,15 @@ async function idbDeleteMany(store, keys) {
     tx.onabort = () => reject(tx.error ?? new DOMException("The write was stopped.", "AbortError"));
   });
 }
+async function idbKeys(store) {
+  const db = await openDB();
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, "readonly");
+    const request = tx.objectStore(store).getAllKeys();
+    request.onsuccess = () => resolve(request.result || []);
+    request.onerror = () => reject(request.error);
+  });
+}
 
 async function idbClear(store) {
   const db = await openDB();
@@ -324,6 +333,7 @@ export const audioStore = {
   getRecording: (key) => idbGet(STORE_RECORDINGS, key),
   deleteRecording: (key) => idbDelete(STORE_RECORDINGS, key),
   deleteRecordings: (keys) => idbDeleteMany(STORE_RECORDINGS, keys),
+  recordingKeys: () => idbKeys(STORE_RECORDINGS),
   clearModelCache: () => idbClear(STORE_MODEL),
 
   putPicture: (key, blob) => idbPut(STORE_PICTURES, key, blob),
@@ -1005,6 +1015,34 @@ export const library = {
       // Still listed; next time.
     } finally {
       this.clearingAudio = false;
+    }
+  },
+
+  /* Recordings no go points at: one made when the phone was too full to save
+     its go, or one whose go was missing from a restored backup. Nothing can
+     show or play them, and `clearPurgedAudio` only knows the goes it let go.
+     Once, at start (v51). Deleting is for good, so it takes no chances:
+
+     - A history that is missing or can't be read says nothing about what is a
+       leftover, so nothing goes.
+     - A recording is written just before its go, so one with no go yet may be
+       half way in. It must have none now and again after `wait`, here and on
+       disk, where another tab's goes are. */
+  async sweepRecordings(wait = 3000) {
+    const leftovers = (keys) => {
+      const stored = readJSON(KEYS.attempts, null);
+      if (storageHealth.frozen || !Array.isArray(stored)) return [];
+      const known = new Set([...stored, ...this.attempts].map((a) => a?.id));
+      return keys.filter((key) => !known.has(key));
+    };
+    try {
+      const found = leftovers(await audioStore.recordingKeys());
+      if (!found.length) return;
+      await new Promise((resolve) => setTimeout(resolve, wait));
+      const gone = leftovers(found);
+      if (gone.length) await audioStore.deleteRecordings(gone);
+    } catch {
+      // Next time.
     }
   },
 
