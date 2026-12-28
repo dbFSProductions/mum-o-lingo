@@ -255,6 +255,39 @@ const { ok, done } = tally("history-limit");
   await page.waitForSelector(".tile");
   ok(await page.$(".tile"), "and a damaged list already on the phone doesn't stop the app opening");
 
+  // --- Damaged older goes are refused, not dropped; and a small backup fits
+  // on a phone filled by its own history (Agy review).
+  const agy = await page.evaluate(async (STORE) => {
+    const { library, backupProblem } = await import("/js/store.js");
+    const id = library.drillable()[0].id;
+    const goes = (n, words) => Array.from({ length: n }, (_, i) => ({ id: `z${i}`, phraseID: id, recordedAt: new Date(Date.now() - (n - i + 48) * 3600e3).toISOString(), overall: 90, words }));
+    library.past = {};
+    library.attempts = goes(12, []);
+    library.prune();
+    const file = JSON.parse(await library.exportJSON());
+    const good = file.past[id];
+    const bad = ["corrupted", [], null, undefined, { [id]: "broken" }, { [id]: { ...good, n: "five" } }, { [id]: { ...good, best: "90" } }, { [id]: { ...good, good: undefined } }];
+    const problems = bad.map((past) => backupProblem({ ...file, past }));
+    const fine = backupProblem(file);
+    // The phone filled with whole goes, as it was before they were cleared.
+    const key = `${STORE}.attempts`;
+    localStorage.removeItem(key);
+    let n = 1000;
+    for (;;) {
+      try { localStorage.setItem(key, JSON.stringify(goes(n, [{ word: "x".repeat(400), score: 90 }]))); n += 100; } catch { break; }
+    }
+    for (let i = 0, size = 10000; size >= 100; ) {
+      try { localStorage.setItem(`filler${i++}`, "x".repeat(size)); } catch { size /= 10; }
+    }
+    file.customPhrases.push({ id: "big", text: "Una frase", translation: "y".repeat(40000), deck: "Quick" });
+    let error = null;
+    try { await library.importJSON(file); } catch (e) { error = e.message; }
+    for (const k of Object.keys(localStorage)) if (k.startsWith("filler")) localStorage.removeItem(k);
+    return { problems, fine, error, big: library.customPhrases.some((p) => p.id === "big"), n };
+  }, STORE);
+  ok(agy.fine === null && agy.problems.every((p) => /older goes/.test(p ?? "")), `damaged older goes are refused (${JSON.stringify(agy.problems)}, a good file ${agy.fine})`);
+  ok(!agy.error && agy.big, `a small backup goes onto a phone full of its own history (${agy.error}, ${agy.n} goes)`);
+
   // --- A restore that didn't fit leaves the recordings too: the backup has
   // more goes than are kept, and clearing them must wait until it has worked
   // (Claude review). One that fits does clear them.
