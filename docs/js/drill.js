@@ -204,6 +204,9 @@ export function renderDrill() {
   const filled = lesson.index + (state.banner ? 1 : 0);
   const pct = Math.round((filled / total) * 100);
   const hasModel = Boolean(state.modelBlob);
+  /* A repaint can land mid-take (the last go's score, the model audio, Show
+     meaning), and the button has to go on saying it is recording. */
+  const recording = state.recorder.isRecording;
   // Still being asked: the Spanish, the tip and the model audio are all
   // withheld, because any of the three answers the question.
   const asking = state.recall && !state.revealed;
@@ -313,7 +316,7 @@ export function renderDrill() {
     }
 
     <div class="record-wrap">
-      <button class="record" id="record" aria-label="Record">
+      <button class="record${recording ? " recording" : ""}" id="record" aria-label="${recording ? "Stop recording" : "Record"}">
         <span class="record-ring" id="ring"></span>
         <svg viewBox="0 0 24 24" id="record-icon"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3z"/><path d="M19 11a7 7 0 0 1-14 0" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 18v3" fill="none" stroke="currentColor" stroke-width="2"/></svg>
       </button>
@@ -379,7 +382,8 @@ export function renderDrill() {
   document.getElementById("skip")?.addEventListener("click", () => {
     stopEverything();
     /* Skipped in Review: away three days, so tomorrow is not the same ten. */
-    if (lesson.review) library.setAside([phrase.id]);
+    // Not after a go today (Retry, then SKIP): that go decides its day.
+    if (lesson.review && !library.saidToday(phrase.id)) library.setAside([phrase.id]);
     advance({ skipped: true, score: null });
   });
   document.getElementById("banner-retry")?.addEventListener("click", () => {
@@ -638,15 +642,19 @@ function playModel(rate) {
    scored under its own card, but never put on screen over the newer one. */
 let takeSeq = 0;
 
-async function toggleRecording() {
-  const button = document.getElementById("record");
+/* The button and its line are looked up each time they are written to, never
+   held: any repaint during the waits below replaces both. */
+function paintRecord(recording, text = null) {
+  document.getElementById("record")?.classList.toggle("recording", recording);
   const label = document.getElementById("record-label");
+  if (label && text != null) label.textContent = text;
+}
 
+async function toggleRecording() {
   if (state.recorder.isRecording) {
     clearInterval(state.levelTimer);
     state.levelTimer = null;
-    button.classList.remove("recording");
-    label.textContent = "Working on it…";
+    paintRecord(false, "Working on it…");
     /* The card is read before the wait, not after it (Xerra's v182, Codex's
        review): Next or Skip tapped while Stop finished used to file card A's
        take against card B. The question's state and the model's melody are
@@ -661,7 +669,7 @@ async function toggleRecording() {
     };
     const result = await state.recorder.stop();
     if (!result) {
-      if (currentPhrase() === take.phrase) label.textContent = "Too short — try again";
+      if (currentPhrase() === take.phrase && take.seq === takeSeq) paintRecord(false, "Too short — try again");
       return;
     }
     await handleRecording(result, take);
@@ -684,12 +692,12 @@ async function toggleRecording() {
     return;
   }
 
-  button.classList.add("recording");
-  const ring = document.getElementById("ring");
+  paintRecord(true);
   state.levelTimer = setInterval(() => {
     const level = state.recorder.level();
+    const ring = document.getElementById("ring");
     if (ring) ring.style.transform = `scale(${1 + level * 0.35})`;
-    if (label) label.textContent = `Recording… ${state.recorder.elapsed().toFixed(1)}s`;
+    paintRecord(true, `Recording… ${state.recorder.elapsed().toFixed(1)}s`);
   }, 60);
 }
 
@@ -726,7 +734,13 @@ async function handleRecording({ blob, duration }, take) {
     ...(take.review ? { review: true } : {}),
   };
 
-  await audioStore.putRecording(attempt.id, blob);
+  /* The go counts even if its audio can't be kept: it is still in hand to be
+     shown and scored. This used to throw, leaving "Working on it…" for good. */
+  try {
+    await audioStore.putRecording(attempt.id, blob);
+  } catch {
+    toast("The phone couldn't keep that recording, so you can't replay it later. The go still counts.", 4500);
+  }
   library.recordAttempt(attempt);
 
   let analysis = null;
@@ -751,6 +765,11 @@ async function handleRecording({ blob, duration }, take) {
   }
 
   const result = await scoring.score(blob, phrase, settings);
+  if (!result && scoring.lastNoMatch) {
+    // Azure ran and heard nothing: kept, but not a good go and no review done.
+    attempt.scoringFailed = true;
+    library.updateAttempt(attempt);
+  }
   /* The score goes to the take on screen, whichever it is: the counter only
      decides whether a *new* take may be put up (Codex, #178 — a retake that
      failed or was too short left this one's score pending for good). */
@@ -784,7 +803,7 @@ async function handleRecording({ blob, duration }, take) {
     state.banner = { kind: "neutral", score: null };
   }
   render();
-  announceLevelUp(phrase);
+  if (!attempt.scoringFailed) announceLevelUp(phrase);
 }
 
 /* Say so the once, on the go that tips a card over. Silent if the card was

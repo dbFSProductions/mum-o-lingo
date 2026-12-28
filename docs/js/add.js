@@ -299,6 +299,12 @@ export function renderAddWord() {
     if (!text && !translation) {
       return fail(`Put in the Spanish word or its English — either will do.`);
     }
+    /* English on its own can be kept but not drilled. Nothing is saved, and
+       what is typed stays: saving it here and then again with the word filled
+       in would leave two half cards. */
+    if (practise && !text) {
+      return fail("Fill in the Spanish to practise it, or tap Save and add another to keep just the English for now.");
+    }
     const duplicate =
       text &&
       library.allPhrases().some((phrase) => normaliseSentence(phrase.text) === normaliseSentence(text));

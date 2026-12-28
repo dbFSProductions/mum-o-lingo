@@ -280,7 +280,7 @@ export const browserSpeech = {
      forget, and only the failure is worth waiting around for. */
   speak(text, language, { rate = 1, onSilent = null } = {}) {
     if (!window.speechSynthesis) return false;
-    window.speechSynthesis.cancel();
+    this.stop();
     const utterance = new SpeechSynthesisUtterance(text);
     const voice = this.voiceFor(language);
     // Assigning a voice can throw if the list went stale under us, and a throw
@@ -296,7 +296,7 @@ export const browserSpeech = {
     utterance.onerror = () => onSilent?.();
     window.speechSynthesis.speak(utterance);
     if (onSilent) {
-      setTimeout(() => {
+      this.silentTimer = setTimeout(() => {
         const busy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
         if (!started && !busy) onSilent();
       }, 800);
@@ -305,6 +305,8 @@ export const browserSpeech = {
   },
 
   stop() {
+    // Stopped is not silent: no "No sound came out" for a voice you cut off.
+    clearTimeout(this.silentTimer);
     window.speechSynthesis?.cancel();
   },
 };
@@ -313,6 +315,8 @@ export const browserSpeech = {
 
 export const scoring = {
   lastError: null,
+  // True only when Azure ran and heard no speech; a failed connection is not that.
+  lastNoMatch: false,
 
   /**
    * Pronunciation assessment for one recording. Spanish is one of Azure's
@@ -320,6 +324,7 @@ export const scoring = {
    */
   async score(recordingBlob, phrase, settings) {
     this.lastError = null;
+    this.lastNoMatch = false;
     if (!settings.hasAzure) {
       this.lastError = "Scoring needs the speech key — finish Setup (Settings → Open Setup).";
       return null;
@@ -361,6 +366,7 @@ export const scoring = {
       });
 
       if (result.reason === SDK.ResultReason.NoMatch) {
+        this.lastNoMatch = true;
         this.lastError =
           "Azure couldn't make out any speech — try again, a bit closer to the mic.";
         return null;

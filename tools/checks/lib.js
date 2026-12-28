@@ -97,7 +97,13 @@ function fakeAzure() {
         }, 150);
       }, 50);
     };
-    this.recognizeOnceAsync = (ok) => { S.starts++; setTimeout(() => ok({ reason: 3, text: S.heard, __words: this.__reference }), 30); };
+    this.recognizeOnceAsync = (ok) => {
+      S.starts++;
+      // `once` steers the next go only: "nomatch" is Azure hearing nothing.
+      const silent = S.once === "nomatch";
+      S.once = null;
+      setTimeout(() => ok(silent ? { reason: 0, text: "" } : { reason: 3, text: S.heard, __words: this.__reference }), 30);
+    };
   };
   window.SpeechSDK = {
     ResultReason: { RecognizedSpeech: 3, NoMatch: 0, Canceled: 1, SynthesizingAudioCompleted: 9 },

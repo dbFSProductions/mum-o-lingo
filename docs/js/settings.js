@@ -5,7 +5,7 @@ import { library, settings, progress, audioStore, VOICES, RECALL_AFTER, azureVoi
 import { speech } from "./speech.js";
 import { VERSION } from "./version.js";
 import { setupProgress } from "./setup.js";
-import { esc, homeLink, player, toast, view, openSheet, closeSheet } from "./core.js";
+import { esc, homeLink, player, toast, view, openSheet, closeSheet, soundTicket } from "./core.js";
 import { render } from "./app.js";
 
 // ---------------------------------------------------------------- settings
@@ -150,12 +150,13 @@ export function renderSettings() {
       return;
     }
     box.innerHTML = `<p class="small muted"><span class="spinner"></span> Asking…</p>`;
+    const wanted = soundTicket();
     try {
       if (isElevenVoice(settings.azureVoice) && settings.hasAssistant) {
         try {
           const blob = await speech.testEleven(TEST_LINE, COURSE_LANGUAGE, settings);
           box.innerHTML = `<div class="notice good">${esc(chosen.name)} is working: “${esc(TEST_LINE)}”</div>`;
-          player.play(blob).catch(() => {});
+          if (wanted()) player.play(blob).catch(() => {});
           return;
         } catch (error) {
           box.innerHTML = `<div class="notice bad">ElevenLabs isn't answering: ${esc(error.message)} ${esc(standIn.name)} will speak instead.</div>`;
@@ -167,7 +168,7 @@ export function renderSettings() {
       } else if (!settings.hasAssistant) {
         box.innerHTML = `<div class="notice">${esc(chosen.name)} needs the card assistant — until then ${esc(standIn.name)} will speak.</div>`;
       }
-      player.play(blob).catch(() => {});
+      if (wanted()) player.play(blob).catch(() => {});
     } catch (error) {
       box.innerHTML = `<div class="notice bad">${esc(speech.lastError ?? error.message)}</div>`;
     }
