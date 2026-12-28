@@ -20,8 +20,8 @@ export const COURSE = [
     id: "saludos",
     title: "Saludos",
     subtitle: "Arriving, and meeting people",
-    color: "#58cc02",
-    colorDark: "#46a302",
+    color: "var(--green)",
+    colorDark: "var(--green-dark)",
     lessons: [
       {
         id: "saludos-1",
@@ -152,8 +152,8 @@ export const COURSE = [
     id: "cava",
     title: "El cava",
     subtitle: "A glass, a toast, and a bottle of water",
-    color: "#1cb0f6",
-    colorDark: "#1899d6",
+    color: "var(--blue)",
+    colorDark: "var(--blue-dark)",
     lessons: [
       {
         id: "cava-1",
@@ -291,8 +291,8 @@ export const COURSE = [
     id: "restaurante",
     title: "El restaurante",
     subtitle: "A fish supper, ordered properly",
-    color: "#ff9600",
-    colorDark: "#e08600",
+    color: "var(--orange)",
+    colorDark: "var(--orange-dark)",
     lessons: [
       {
         id: "restaurante-1",
@@ -423,8 +423,8 @@ export const COURSE = [
     id: "mercado",
     title: "El mercado",
     subtitle: "Fish, cheese, ham and chicken",
-    color: "#ce82ff",
-    colorDark: "#a568cc",
+    color: "var(--purple)",
+    colorDark: "var(--purple-dark)",
     lessons: [
       {
         id: "mercado-1",
@@ -638,8 +638,8 @@ export const COURSE = [
     id: "navidad",
     title: "La Navidad",
     subtitle: "Arriving with Dad, for Christmas",
-    color: "#ff4b4b",
-    colorDark: "#e04343",
+    color: "var(--red)",
+    colorDark: "var(--red-dark)",
     lessons: [
       {
         id: "navidad-1",
@@ -789,8 +789,8 @@ export const COURSE = [
     id: "pasado",
     title: "El pasado",
     subtitle: "Dot in a box, line — or reaching now?",
-    color: "#ff4b4b",
-    colorDark: "#d63d3d",
+    color: "var(--red)",
+    colorDark: "var(--red-dark)",
     lessons: [
       {
         id: "pasado-1",

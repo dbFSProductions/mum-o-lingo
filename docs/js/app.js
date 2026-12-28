@@ -8,7 +8,7 @@
 // the streak record what Mum has done, they don't gate what she may do next.
 
 import { library, settings, progress, aboutMe, matchTally, buildTally, storageHealth } from "./store.js";
-import { state, stopEverything, view, toast } from "./core.js";
+import { applyFestiveTheme, state, stopEverything, view, toast } from "./core.js";
 import { renderAdd, renderAddWord } from "./add.js";
 import { renderBuild, startBuild } from "./build.js";
 import { renderComplete, renderDrill } from "./drill.js";
@@ -128,6 +128,7 @@ if (fromLink) {
   history.replaceState(null, "", location.pathname + location.search);
 }
 if (fromLink || (!settings.hasAzure && !settings.hasAssistant)) state.tab = "setup";
+applyFestiveTheme();
 render();
 
 // Voice list on Safari populates asynchronously.

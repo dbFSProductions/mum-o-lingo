@@ -298,7 +298,7 @@ state below changed, update this one.
 
 ## State
 
-- **v47 / `mumolingo-v47`** — `js/version.js` first, `sw.js` second.
+- **v48 / `mumolingo-v48`** — `js/version.js` first, `sw.js` second.
 - Home is a red "Finish setting up" bar until Setup is done, the Review
   strip, the Match strip, then five tiles: Practice, Words, Quick, Build, and All Phrases across the foot; plus
   the streak and the cog.
@@ -372,3 +372,8 @@ state below changed, update this one.
   opens whatever matches. `notes/home-and-navigation.md`. And the liver and
   heart (`mercado-4-6`), the stall's reply as a card of its own.
   `notes/content.md`.
+- v48: Warm Mediterranean & Tactile UI refresh (Plus Jakarta Sans + Fraunces
+  vendored fonts, elevated cards, fixed Review strip contrast) plus
+  auto-expiring seasonal festive overlay (Dec 15 – Jan 11: Navidad / Año Nuevo /
+  Reyes, Perico's golden Three Kings crown, `?festive=0 | xmas | newyear | kings`
+  preview switches).

@@ -3,7 +3,7 @@
 import { COURSE, LESSONS, lessonById } from "./content.js";
 import { library, settings, progress, matchTally, buildTally, ABOUT_DECK, QUICK_DECK, WORDS_DECK } from "./store.js";
 import {
-  COG_SVG, STAR_SVG, esc, flameSVG, homeLink, parrotSVG, shuffle, state, stopEverything, toast, view,
+  COG_SVG, STAR_SVG, esc, festiveRibbonHTML, festiveSeason, flameSVG, homeLink, parrotSVG, shuffle, state, stopEverything, toast, view,
 } from "./core.js";
 import { render } from "./app.js";
 import { reviewToday, startLesson, startPractice, startReview } from "./drill.js";
@@ -182,6 +182,7 @@ export function renderPath(section = null) {
   const current = firstOpenLesson();
   const favourites = library.favouritePhrases().filter((p) => p.text.trim());
 
+  const festive = festiveSeason();
   const greeting =
     streak > 0 && !owed
       ? `Racha de ${streak} día${streak === 1 ? "" : "s"} — ¡ya está hecho lo de hoy!`
@@ -189,7 +190,7 @@ export function renderPath(section = null) {
       ? `Racha de ${streak} día${streak === 1 ? "" : "s"} — keep it alive: one little lesson.`
       : doneCount > 0
       ? "One lesson starts a new streak."
-      : "¡Hola, Mum! Five minutes. One cup of tea. Let's go.";
+      : `${festive ? festive.salutation : "¡Hola"}, Mum! Five minutes. One cup of tea. Let's go.`;
 
   // The nodes wind left–centre–right like a certain owl's path.
   const offsets = [0, -1, 1];
@@ -261,7 +262,8 @@ export function renderPath(section = null) {
         ? sectionSub
           ? `<p class="muted section-intro">${esc(sectionSub)}</p>`
           : ""
-        : `${setupBanner()}
+        : `${festiveRibbonHTML()}
+           ${setupBanner()}
            <div class="mascot-card">
              ${parrotSVG(74)}
              <div class="bubble">${esc(greeting)}</div>

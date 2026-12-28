@@ -285,12 +285,21 @@ export function normaliseSentence(value) {
 
 export function parrotSVG(size = 80) {
   return `
-  <svg class="parrot" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">
+  <svg class="parrot" width="${size}" height="${size}" viewBox="0 -10 100 110" aria-hidden="true">
     <ellipse cx="50" cy="62" rx="26" ry="30" fill="#58cc02"/>
     <ellipse cx="50" cy="70" rx="15" ry="19" fill="#89e219"/>
     <circle cx="50" cy="34" r="21" fill="#58cc02"/>
     <path d="M39 12 Q50 2 61 12 Q57 7 50 7 Q43 7 39 12z" fill="#ff4b4b"/>
     <path d="M44 10 Q50 4 56 10 L53 14 L47 14z" fill="#ffc800"/>
+    <g class="parrot-crown">
+      <path d="M34 15 L32 -1 L42 7 L50 -5 L58 7 L68 -1 L66 15 Q50 19 34 15z" fill="#eab028" stroke="#be860f" stroke-width="2" stroke-linejoin="round"/>
+      <circle cx="32" cy="-1.5" r="2.2" fill="#f8d568" stroke="#be860f" stroke-width="0.9"/>
+      <circle cx="50" cy="-5.5" r="2.6" fill="#f8d568" stroke="#be860f" stroke-width="0.9"/>
+      <circle cx="68" cy="-1.5" r="2.2" fill="#f8d568" stroke="#be860f" stroke-width="0.9"/>
+      <circle cx="41" cy="12" r="2.3" fill="#c93b3b"/>
+      <circle cx="50" cy="11.2" r="2.6" fill="#177f59"/>
+      <circle cx="59" cy="12" r="2.3" fill="#2474d6"/>
+    </g>
     <circle cx="42" cy="32" r="7.5" fill="#fff"/>
     <circle cx="58" cy="32" r="7.5" fill="#fff"/>
     <circle cx="43.5" cy="33" r="3.4" fill="#3c3c3c"/>
@@ -309,3 +318,74 @@ export function flameSVG() {
 
 /* A play glyph, for the hear-one-word buttons on the score card. */
 export const PLAY_SVG = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>`;
+
+// ------------------------------------------------------------------ festive
+
+/* Auto-expiring seasonal overlay for Christmas, New Year and Three Kings
+   (Dec 15 – Jan 11 local time). Reverts cleanly to the Warm Mediterranean base
+   on Jan 12 with no teardown needed. Query override: ?festive=0 | 1 | xmas |
+   newyear | kings. */
+const FESTIVE_SUB = "Navidad · Año Nuevo · Reyes";
+
+const FESTIVE_EMBLEM_SVG = `<svg class="festive-emblem" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M12 1.4l1.1 2.7 2.8.5-2.1 1.9.6 2.8-2.4-1.5-2.4 1.5.6-2.8L8.1 4.6l2.8-.5z" fill="#eab028" stroke="#c9880e" stroke-width="0.6" stroke-linejoin="round"/>
+  <path d="M4.5 19.2l-.9-7.4 4.2 3.1L12 10.6l4.2 4.3 4.2-3.1-.9 7.4a1.2 1.2 0 0 1-1.2 1H5.7a1.2 1.2 0 0 1-1.2-1z" fill="#eab028" stroke="#c9880e" stroke-width="0.9" stroke-linejoin="round"/>
+  <circle cx="8" cy="17.2" r="1.2" fill="#c93b3b"/>
+  <circle cx="12" cy="16.9" r="1.35" fill="#177f59"/>
+  <circle cx="16" cy="17.2" r="1.2" fill="#2474d6"/>
+</svg>`;
+
+export function festiveSeason(now = new Date()) {
+  const override = new URLSearchParams(location.search).get("festive")?.toLowerCase();
+  if (override === "0" || override === "off" || override === "false") return null;
+
+  const month = now.getMonth();
+  const day = now.getDate();
+  const inWindow = (month === 11 && day >= 15) || (month === 0 && day <= 11);
+
+  let phase = null;
+  if (override === "xmas" || override === "newyear" || override === "kings") {
+    phase = override;
+  } else if (override === "1" || override === "on" || override === "true" || inWindow) {
+    if (month === 11 && day <= 30) phase = "xmas";
+    else if ((month === 11 && day === 31) || (month === 0 && day === 1)) phase = "newyear";
+    else if (month === 0 && day <= 11) phase = "kings";
+    else phase = "xmas";
+  }
+  if (!phase) return null;
+
+  if (phase === "newyear") {
+    return { phase, title: "¡Feliz Año Nuevo!", sub: FESTIVE_SUB, salutation: "¡Feliz Año Nuevo" };
+  }
+  if (phase === "kings") {
+    const afterKings = !override && month === 0 && day >= 7;
+    return {
+      phase,
+      title: afterKings ? "¡Próspero Año Nuevo!" : "¡Felices Reyes!",
+      sub: FESTIVE_SUB,
+      salutation: afterKings ? "¡Próspero Año Nuevo" : "¡Felices Reyes",
+    };
+  }
+  return { phase, title: "¡Felices Fiestas!", sub: FESTIVE_SUB, salutation: "¡Felices Fiestas" };
+}
+
+export function applyFestiveTheme(now = new Date()) {
+  const festive = festiveSeason(now);
+  document.documentElement.classList.toggle("festive", Boolean(festive));
+  if (festive) document.documentElement.dataset.festive = festive.phase;
+  else delete document.documentElement.dataset.festive;
+  return festive;
+}
+
+export function festiveRibbonHTML(now = new Date()) {
+  const festive = festiveSeason(now);
+  if (!festive) return "";
+  return `
+    <div class="festive-ribbon" role="note" aria-label="${esc(festive.title)} ${esc(festive.sub)}">
+      ${FESTIVE_EMBLEM_SVG}
+      <span class="festive-title">${esc(festive.title)}</span>
+      <span class="festive-sparkle" aria-hidden="true">✦</span>
+      <span class="festive-sub">${esc(festive.sub)}</span>
+    </div>`;
+}
+
