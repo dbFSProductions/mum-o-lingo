@@ -765,7 +765,7 @@ async function handleRecording({ blob, duration }, take) {
   }
 
   const result = await scoring.score(blob, phrase, settings);
-  if (!result && scoring.lastNoMatch) {
+  if (!result && scoring.heardNothing(blob)) {
     // Azure ran and heard nothing: kept, but not a good go and no review done.
     attempt.scoringFailed = true;
     library.updateAttempt(attempt);
