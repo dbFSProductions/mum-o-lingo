@@ -187,9 +187,9 @@ card, the Daily Review size setting, queued-first seed cards. Checked by
 `tools/checks/review.js` (ladder, the ten, the strip, a session, the flame,
 done for today, the backup), against the fake Azure and microphone.
 
-## The Record button, silent goes, and sounds that follow you (v48)
+## The Record button, silent goes, and sounds that follow you (v49)
 
-Xerra's December 2026 code review (its v188) found bugs in code this app
+Xerra's December 2026 code review (its v189) found bugs in code this app
 shares. The ones that were here too, and what was done:
 
 - **The Record button went out while still recording** if the card was
