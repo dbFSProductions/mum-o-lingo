@@ -311,6 +311,8 @@ score, and the Review ladder as far as the last finished day. The shorter list i
 summary, since on a full phone nothing fits until it has been; if either is
 refused, both go back. The recordings are deleted afterwards from a list on
 disk (`purgedAudio`), so closing the app part way leaves none behind.
+`prune` only lists them: a restore starts the deleting once all of it has
+fitted, or a rolled-back one would lose the audio of a go it put back.
 
 **The sounds go, their score stays.** Xerra scores a go by its words, but here a
 word is the mean of its sounds. The sound-by-sound detail is most of what a go

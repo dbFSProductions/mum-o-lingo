@@ -919,7 +919,9 @@ export const library = {
 
      The shorter list is written before the summary, because on a full phone
      nothing fits until it has been. If either is refused, both go back.
-     Returns whether it saved the attempts. */
+     Returns whether it saved the attempts. The recordings are only listed here:
+     whoever calls this starts `clearPurgedAudio` once the change is certain,
+     which a restore is not until all of it has fitted. */
   prune(phraseIDs = null) {
     const today = localDay();
     const time = (a) => new Date(a.recordedAt).getTime() || 0;
@@ -962,10 +964,7 @@ export const library = {
       return false;
     }
     const audio = [...gone].map((a) => a.id).filter(Boolean);
-    if (audio.length) {
-      writeJSON(KEYS.purgedAudio, [...readJSON(KEYS.purgedAudio, []), ...audio]);
-      this.clearPurgedAudio();
-    }
+    if (audio.length) writeJSON(KEYS.purgedAudio, [...readJSON(KEYS.purgedAudio, []), ...audio]);
     return true;
   },
 
@@ -1024,7 +1023,8 @@ export const library = {
 
   recordAttempt(attempt) {
     this.attempts.push(attempt);
-    if (!this.prune([attempt.phraseID])) this.saveAttempts();
+    if (this.prune([attempt.phraseID])) this.clearPurgedAudio();
+    else this.saveAttempts();
     // Said, so no longer put aside (it was, from the moment Review showed it).
     if (this.aside[attempt.phraseID]) {
       delete this.aside[attempt.phraseID];
@@ -1248,7 +1248,10 @@ export const library = {
       storageHealth.failures += 1;
       storageHealth.lastError = error;
     }
-    if (storageHealth.failures === failuresBefore) return;
+    if (storageHealth.failures === failuresBefore) {
+      this.clearPurgedAudio();
+      return;
+    }
     storageHealth.frozen = true;
     for (const key of mine()) localStorage.removeItem(key);
     const lost = putBack(snapshot).map((key) => key.replace("mumolingo.", ""));
