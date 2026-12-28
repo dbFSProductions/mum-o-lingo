@@ -6,7 +6,7 @@
 
 // Bumped with VERSION in js/version.js — Settings shows the two side by side,
 // so forgetting one of them shows up as two different numbers on screen.
-const VERSION = "mumolingo-v47";
+const VERSION = "mumolingo-v48";
 const SHELL = [
   "./",
   "./index.html",
@@ -33,7 +33,8 @@ const SHELL = [
   "./js/speech.js",
   "./js/content.js",
   "./js/card-assistant.js",
-  "./vendor/fonts/nunito-latin.woff2",
+  "./vendor/fonts/plus-jakarta-sans-latin.woff2",
+  "./vendor/fonts/fraunces-latin.woff2",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/apple-touch-icon.png",

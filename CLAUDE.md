@@ -238,6 +238,8 @@ dependency); `run.sh` sets `NODE_PATH` to the global npm root.
   a sister app's is refused, a take finished after Skip stays with its card,
   and the offline download never reaches ElevenLabs as its rest runs out.
 - `take-order.js`: an older take finishing late leaves the newer on screen.
+- `ui-refresh.js`: dark-mode lettering measured, the festive look starting and
+  ending with the app left open, its ribbon, and nothing scrolling sideways.
 - `phrases-fold.js`: All Phrases' concertina — folded at first, unit then
   lesson, kept open through a star and a trip away, opened by a search.
 - `review.js`: Review — the ladder, the day's ten, the strip, a session,
@@ -298,7 +300,7 @@ state below changed, update this one.
 
 ## State
 
-- **v47 / `mumolingo-v47`** — `js/version.js` first, `sw.js` second.
+- **v48 / `mumolingo-v48`** — `js/version.js` first, `sw.js` second.
 - Home is a red "Finish setting up" bar until Setup is done, the Review
   strip, the Match strip, then five tiles: Practice, Words, Quick, Build, and All Phrases across the foot; plus
   the streak and the cog.
@@ -372,3 +374,8 @@ state below changed, update this one.
   opens whatever matches. `notes/home-and-navigation.md`. And the liver and
   heart (`mercado-4-6`), the stall's reply as a card of its own.
   `notes/content.md`.
+- v48: Warm Mediterranean & Tactile UI refresh (Plus Jakarta Sans + Fraunces
+  vendored fonts, elevated cards, fixed Review strip contrast) plus
+  auto-expiring seasonal festive overlay (Dec 15 – Jan 11: Navidad / Año Nuevo /
+  Reyes, Perico's golden Three Kings crown, `?festive=0 | xmas | newyear | kings`
+  preview switches).

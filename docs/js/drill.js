@@ -8,7 +8,7 @@ import {
 import { Recorder, analyse } from "./audio.js";
 import { speech, browserSpeech, scoring } from "./speech.js";
 import {
-  PASS_GREAT, PASS_OK, closeSheet, esc, flameSVG, noVoice, parrotSVG, player, scoreColour, shuffle,
+  PASS_GREAT, PASS_OK, closeSheet, esc, festiveSeason, flameSVG, noVoice, parrotSVG, player, scoreColour, shuffle,
   state, stopEverything, toast, view,
 } from "./core.js";
 import { render } from "./app.js";
@@ -889,7 +889,9 @@ export function renderComplete() {
   }
 
   const confetti = Array.from({ length: 36 }, (_, i) => {
-    const colors = ["var(--green)", "var(--blue)", "var(--gold)", "var(--orange)", "var(--purple)"];
+    const colors = festiveSeason()
+      ? ["var(--red)", "var(--green)", "var(--gold)", "var(--purple)", "#fff8e7"]
+      : ["var(--green)", "var(--blue)", "var(--gold)", "var(--orange)", "var(--purple)"];
     const left = Math.random() * 100;
     const delay = Math.random() * 0.9;
     const duration = 2 + Math.random() * 1.6;
