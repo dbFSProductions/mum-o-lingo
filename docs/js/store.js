@@ -25,6 +25,7 @@ const KEYS = {
   replies: "mumolingo.replies",
   past: "mumolingo.past",
   purgedAudio: "mumolingo.purgedAudio",
+  leftoverAudio: "mumolingo.leftoverAudio",
   aboutMe: "mumolingo.aboutMe",
   match: "mumolingo.match",
   build: "mumolingo.build",
@@ -92,6 +93,8 @@ const RECALL_PASS = 75; // the same "understandable" line the lesson banner uses
 /* Goes kept in full for each phrase; older ones are folded into
    `library.past` (see `library.prune`). */
 export const ATTEMPTS_KEEP = 5;
+// How long a recording no go points at is kept, in case its go comes back.
+export const LEFTOVER_DAYS = 30;
 
 /* Review (v45), from Xerra — see `library.reviewOf`. The ladder in days: a
    good day is a rung up, a day with a miss in it two rungs down, and three
@@ -1021,26 +1024,34 @@ export const library = {
   /* Recordings no go points at: one made when the phone was too full to save
      its go, or one whose go was missing from a restored backup. Nothing can
      show or play them, and `clearPurgedAudio` only knows the goes it let go.
-     Once, at start (v51). Deleting is for good, so it takes no chances:
+     Looked for once, at start (v51).
 
-     - A history that is missing or can't be read says nothing about what is a
-       leftover, so nothing goes.
-     - A recording is written just before its go, so one with no go yet may be
-       half way in. It must have none now and again after `wait`, here and on
-       disk, where another tab's goes are. */
-  async sweepRecordings(wait = 3000) {
-    const leftovers = (keys) => {
-      const stored = readJSON(KEYS.attempts, null);
-      if (storageHealth.frozen || !Array.isArray(stored)) return [];
-      const known = new Set([...stored, ...this.attempts].map((a) => a?.id));
-      return keys.filter((key) => !known.has(key));
-    };
+     Its go may still come back, from a backup or from another tab, and
+     deleting is for good. So a leftover is only noted, with the date, and
+     deleted at a start LEFTOVER_DAYS later if it has had no go since. A
+     history that is missing or can't be read says nothing about what is a
+     leftover, so then nothing is noted or deleted. */
+  async sweepRecordings() {
     try {
-      const found = leftovers(await audioStore.recordingKeys());
-      if (!found.length) return;
-      await new Promise((resolve) => setTimeout(resolve, wait));
-      const gone = leftovers(found);
+      const keys = await audioStore.recordingKeys();
+      const stored = readJSON(KEYS.attempts, null);
+      if (storageHealth.frozen || !Array.isArray(stored)) return;
+      const known = new Set([...stored, ...this.attempts].map((a) => a?.id));
+      const before = readJSON(KEYS.leftoverAudio, null) ?? {};
+      const now = Date.now();
+      const noted = {};
+      const gone = [];
+      for (const key of keys) {
+        if (known.has(key)) continue;
+        // Not a date, or one still to come (the clock was changed): start again.
+        const since = Number.isFinite(before[key]) && before[key] <= now ? before[key] : now;
+        if (now - since >= LEFTOVER_DAYS * 86400e3) gone.push(key);
+        else noted[key] = since;
+      }
       if (gone.length) await audioStore.deleteRecordings(gone);
+      // Not `writeJSON`: a refusal here is nothing to tell anyone about.
+      if (Object.keys(noted).length) localStorage.setItem(KEYS.leftoverAudio, JSON.stringify(noted));
+      else localStorage.removeItem(KEYS.leftoverAudio);
     } catch {
       // Next time.
     }

@@ -239,8 +239,8 @@ dependency); `run.sh` sets `NODE_PATH` to the global npm root.
   and the offline download never reaches ElevenLabs as its rest runs out.
 - `history-limit.js`: five goes a phrase, with the same level and Review as
   the whole history gives; a full phone rescued; refused deletes and restores.
-- `leftover-audio.js`: recordings no go points at go at start; everything that
-  only looks like one stays.
+- `leftover-audio.js`: a recording no go points at goes after thirty days, and
+  not if its go comes back first.
 - `take-order.js`: an older take finishing late leaves the newer on screen.
 - `ui-refresh.js`: dark-mode lettering measured, the festive look starting and
   ending with the app left open, its ribbon, and nothing scrolling sideways.
@@ -394,5 +394,5 @@ state below changed, update this one.
   `library.past` so levels and Review don't change; a delete or a
   restore the phone refuses changes nothing (backup format 2). From Xerra's
   v190. `notes/project.md`.
-- v51: recordings no go points at are deleted at start
+- v51: recordings no go has pointed at for thirty days are deleted
   (`library.sweepRecordings`). From Xerra's v191. `notes/project.md`.
