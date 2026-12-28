@@ -244,3 +244,20 @@ never hide behind a tap, and taps made while searching are not remembered;
 clearing the search goes back to what was open before. Toggling flips
 `hidden` on the one body rather than repainting (`.fold-body[hidden]` has its
 own `display: none`, the `.sheet` trap). `tools/checks/phrases-fold.js`.
+
+## The refreshed look: what its review found (December 2026)
+
+- **Lettering has its own reds, greens and blues.** `--red`, `--green-dark` and
+  `--blue-dark` are fills; as words on the dark surfaces they fell as low as
+  1.8:1. Words use `--red-ink`, `--ok-ink`, `--link-ink` and `--phrases-ink`,
+  each with a light version for dark mode.
+- **`render()` calls `applyFestiveTheme()`**, so the festive colours come and go
+  with the ribbon when the app is left open past midnight.
+- **The ribbon is one line.** When its small text has no room beside the
+  greeting it wraps to a second line that the fixed height hides.
+- **`.card` is defined twice**, and the later, plainer one flattens any coloured
+  edge set by a single class. `.card.aspect-verdict` and friends sit after it.
+- `.rows-spaced` is a grid with a `minmax(0, 1fr)` column, or one long row
+  pushes the page sideways.
+
+`tools/checks/ui-refresh.js` measures all of it, with the clock pinned.

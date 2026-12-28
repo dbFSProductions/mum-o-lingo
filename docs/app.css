@@ -46,6 +46,9 @@
   --ok-ink: #127450;
   --practise-ink: #127450;
   --phrases-ink: #195eb5;
+  /* Red and blue as lettering: the fills are too dark to read on dark mode. */
+  --red-ink: #b82d2d;
+  --link-ink: var(--blue);
   --add-ink: #b84b17;
 
   --bg: #f6f2eb;
@@ -76,6 +79,8 @@
     --ok-ink: #4cd4a0;
     --practise-ink: #4cd4a0;
     --phrases-ink: #6cb0ff;
+    --red-ink: #ff8585;
+    --link-ink: #6cb0ff;
     --add-ink: #ff9663;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.25), 0 4px 12px rgba(0, 0, 0, 0.2);
     --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3), 0 14px 32px rgba(0, 0, 0, 0.25);
@@ -391,7 +396,7 @@ p { margin: 0 0 10px; }
    and `--hue-dark` are set inline by whoever draws the group, since a course
    unit's colour is a hex in content.js rather than a palette variable; gold
    sets `--hue-on` to dark lettering, as the gold tile does. */
-.rows-spaced { background: none; border: 0; border-radius: 0; overflow: visible; display: grid; gap: 10px; }
+.rows-spaced { background: none; border: 0; border-radius: 0; overflow: visible; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 .rows-spaced .row { background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); }
 .row.striped, .card.striped {
   border-left: 6px solid var(--hue);
@@ -509,14 +514,14 @@ button { font: inherit; }
 
 .btn-row { display: flex; gap: 9px; }
 .btn-row .btn { flex: 1; }
-.btn-danger { color: var(--red); }
+.btn-danger { color: var(--red-ink); }
 
-.link { background: none; border: 0; color: var(--blue); font-weight: 800; cursor: pointer; padding: 6px; }
+.link { background: none; border: 0; color: var(--link-ink); font-weight: 800; cursor: pointer; padding: 6px; }
 .muted-link { color: var(--text-3); letter-spacing: 0.1em; font-size: 0.8rem; }
 /* .btn-danger is defined above .link and loses to it on a plain link, so every
    "Delete" and "Forget this" was quietly painted the same blue as everything
    else. Needs to sit after .link, not before it. */
-.link.btn-danger { color: var(--red); }
+.link.btn-danger { color: var(--red-ink); }
 
 /* ------------------------------------------------------ home furniture */
 
@@ -667,7 +672,7 @@ button { font: inherit; }
 }
 .focus-note strong {
   display: block;
-  color: var(--blue);
+  color: var(--link-ink);
   font-size: 0.68rem;
   font-weight: 900;
   text-transform: uppercase;
@@ -1291,7 +1296,7 @@ input[type="range"] { width: 100%; accent-color: var(--green); }
 .kept-note strong {
   display: block;
   margin-bottom: 5px;
-  color: var(--green-dark);
+  color: var(--ok-ink);
   font-size: 0.82rem;
   font-weight: 900;
 }
@@ -1542,7 +1547,7 @@ input[type="range"] { width: 100%; accent-color: var(--green); }
   75% { transform: translateX(6px); }
 }
 .match-result { margin-top: 16px; }
-.match-result h2 { color: var(--green-dark); }
+.match-result h2 { color: var(--ok-ink); }
 
 /* Match's two choices: Read or Listen, and pairs a round. Small segmented
    pills; the pressed one is filled. */
@@ -1601,7 +1606,7 @@ input[type="range"] { width: 100%; accent-color: var(--green); }
 .review-strip-mark { background: var(--purple); }
 .review-strip-mark svg { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .review-strip-go { color: var(--purple-ink); }
-.review-strip.done .review-strip-sub, .review-strip.done .match-strip-sub { color: var(--green-dark); }
+.review-strip.done .review-strip-sub, .review-strip.done .match-strip-sub { color: var(--ok-ink); }
 
 /* ------------------------------------------------------------------ build
    Build, the sentence game (js/build.js), from Deb-o-lingo at v38. */
@@ -1621,9 +1626,9 @@ input[type="range"] { width: 100%; accent-color: var(--green); }
   border-bottom: 2px solid var(--line);
 }
 .build-empty { color: var(--text-3); font-weight: 700; }
-.build-said { font-size: 1.3rem; font-weight: 900; color: var(--green-dark); }
+.build-said { font-size: 1.3rem; font-weight: 900; color: var(--ok-ink); }
 .build-card.solved .build-line { border-bottom-color: var(--green); }
-.build-verdict { margin: 0; font-weight: 800; color: var(--green-dark); }
+.build-verdict { margin: 0; font-weight: 800; color: var(--ok-ink); }
 .build-tray { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .build-tile {
   padding: 9px 13px;
@@ -1808,6 +1813,10 @@ h2 { letter-spacing: -0.015em; }
   border-radius: var(--radius);
   box-shadow: var(--shadow-sm);
 }
+/* The edge that says how it went: `.card` above would flatten it. */
+.card.aspect-verdict { border-left-width: 6px; }
+.card.setup-step { border-left: 6px solid var(--blue); }
+.card.setup-step.is-done, .card.setup-done { border-left: 6px solid var(--green); }
 .drill-card {
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -2120,7 +2129,7 @@ h2 { letter-spacing: -0.015em; }
 /* Result banners (light & dark legible) */
 .banner.great { background: color-mix(in srgb, var(--green) 16%, var(--surface)); color: var(--ok-ink); border-color: color-mix(in srgb, var(--green) 36%, var(--line)); }
 .banner.ok    { background: color-mix(in srgb, var(--gold) 20%, var(--surface)); color: var(--amber); border-color: color-mix(in srgb, var(--gold) 44%, var(--line)); }
-.banner.retry { background: color-mix(in srgb, var(--red) 14%, var(--surface)); color: var(--red); border-color: color-mix(in srgb, var(--red) 36%, var(--line)); }
+.banner.retry { background: color-mix(in srgb, var(--red) 14%, var(--surface)); color: var(--red-ink); border-color: color-mix(in srgb, var(--red) 36%, var(--line)); }
 
 /* Match, Build, Chips */
 .match-card, .build-tile {
@@ -2262,10 +2271,20 @@ html.festive .review-strip:not(.done):not(.quiet) {
   box-shadow: inset 0 1px 0 rgba(255, 232, 165, 0.5), 0 4px 0 var(--teal-dark), var(--shadow-sm);
 }
 
+html.festive .review-strip:not(.done):not(.quiet):active {
+  box-shadow: inset 0 1px 0 rgba(255, 232, 165, 0.35), 0 1px 0 var(--teal-dark);
+}
+
+/* One line, always: when the small text has no room beside the greeting it
+   wraps to a second line, which the fixed height hides. */
 .festive-ribbon {
   display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
   align-items: center;
-  gap: 6px;
+  gap: 20px 6px;
+  height: 42px;
+  overflow: hidden;
   padding: 8px 11px;
   margin: 0 0 12px;
   border-radius: 14px;

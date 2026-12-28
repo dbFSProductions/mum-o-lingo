@@ -238,6 +238,8 @@ dependency); `run.sh` sets `NODE_PATH` to the global npm root.
   a sister app's is refused, a take finished after Skip stays with its card,
   and the offline download never reaches ElevenLabs as its rest runs out.
 - `take-order.js`: an older take finishing late leaves the newer on screen.
+- `ui-refresh.js`: dark-mode lettering measured, the festive look starting and
+  ending with the app left open, its ribbon, and nothing scrolling sideways.
 - `phrases-fold.js`: All Phrases' concertina — folded at first, unit then
   lesson, kept open through a star and a trip away, opened by a search.
 - `review.js`: Review — the ladder, the day's ten, the strip, a session,

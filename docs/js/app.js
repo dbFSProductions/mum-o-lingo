@@ -73,6 +73,7 @@ view.addEventListener("click", (event) => {
 // ------------------------------------------------------------------ render
 
 export function render() {
+  applyFestiveTheme(); // each time: the season can start or end with the app left open
   const inLesson = state.tab === "learn" && (state.stage === "drill" || state.stage === "complete");
   document.body.classList.toggle("in-lesson", inLesson);
   // Scroll to the top only when moving to a different screen. Re-renders of
@@ -128,7 +129,6 @@ if (fromLink) {
   history.replaceState(null, "", location.pathname + location.search);
 }
 if (fromLink || (!settings.hasAzure && !settings.hasAssistant)) state.tab = "setup";
-applyFestiveTheme();
 render();
 
 // Voice list on Safari populates asynchronously.
