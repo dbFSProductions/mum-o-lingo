@@ -342,8 +342,15 @@ export class Player {
     this.onEnded = null;
   }
 
+  /* Levelling the clip takes a moment, and anything stopped or played during
+     it means this one is no longer wanted: without the token a clip asked for
+     as you left a page started on the next one. From Xerra. */
+  playToken = 0;
+
   async play(blob, { rate = 1, onEnded = null } = {}) {
+    const token = ++this.playToken;
     const playable = await forPlayback(blob);
+    if (token !== this.playToken) return null;
     this.stop();
     this.url = URL.createObjectURL(playable);
     const audio = new Audio(this.url);
@@ -373,6 +380,7 @@ export class Player {
   }
 
   stop() {
+    this.playToken += 1;
     if (this.element) {
       this.element.pause();
       this.element.onended = null;

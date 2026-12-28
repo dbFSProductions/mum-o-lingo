@@ -150,7 +150,10 @@ export function openSheet(title, html) {
   sheet.hidden = false;
 }
 
+let sheetsClosed = 0;
+
 export function closeSheet() {
+  sheetsClosed += 1;
   sheet.hidden = true;
   sheetBody.innerHTML = "";
 }
@@ -183,36 +186,56 @@ export function armDelete(button, armedLabel, onConfirm) {
   });
 }
 
+/* Where you are, as one string: the same until you go somewhere else, and
+   unchanged by a page repainting itself. Closing a sheet counts as leaving. */
+function placeKey() {
+  return JSON.stringify([
+    state.tab, state.stage, state.section, state.lesson?.id, state.lesson?.index,
+    Boolean(state.match), Boolean(state.build), sheetsClosed,
+  ]);
+}
+
+/* Is a sound asked for now still wanted when it arrives? Taken before the
+   wait, called after it: false once anything has been stopped or played since
+   (`player.playToken` moves on both), or you have gone somewhere else. Without
+   it a Listen left behind played over the next page. From Xerra's v189. */
+export function soundTicket() {
+  const token = player.playToken;
+  const place = placeKey();
+  return () => player.playToken === token && placeKey() === place;
+}
+
 /* One tap, one voice. Stops whatever is playing, then the Azure audio for this
    text if there is a key and the browser voice if there isn't. The busy flag
    is on the button rather than shared, because several of these sit on one
-   screen at once.
+   screen at once; the latest tap wins, whichever button it was on. */
+const loading = new WeakMap(); // button -> is the clip it is waiting for still wanted?
 
-   The latest call wins (v38). With the voices mixed, one line can come from
-   Azure in a moment and the next from an ElevenLabs voice by way of the
-   Worker, so clips can come back out of order: Build's last tile, said as it
-   was placed, landed after the whole sentence and cut it off. A clip that
-   arrives after a newer call is kept in the cache but not played. */
-let sayToken = 0;
 export async function sayAloud(button, text, failed = "Couldn't play that.", { rate = 1 } = {}) {
   if (!text.trim()) return;
+  // Its own clip is still on the way, and still wanted: a second tap adds nothing.
+  if (button.dataset.busy === "1" && loading.get(button)?.()) return;
   player.stop();
   browserSpeech.stop();
-  if (button.dataset.busy === "1") return;
-  const mine = ++sayToken;
+  const wanted = soundTicket();
+  loading.set(button, wanted);
   button.dataset.busy = "1";
   button.classList.add("busy");
   try {
     const blob = await speech.modelAudio({ text, language: COURSE_LANGUAGE }, settings);
-    if (mine !== sayToken) return;
+    if (!wanted()) return;
     if (blob) await player.play(blob, { rate });
     else if (browserSpeech.available(COURSE_LANGUAGE)) browserSpeech.speak(text, COURSE_LANGUAGE, { rate, onSilent: noVoice });
     else noVoice();
-  } catch {
-    toast(failed);
+  } catch (error) {
+    // AbortError is a clip stopped as it started: you moved on, nothing failed.
+    if (error?.name !== "AbortError") toast(failed);
   } finally {
-    button.dataset.busy = "0";
-    button.classList.remove("busy");
+    // A later tap on the same button owns its busy mark now.
+    if (loading.get(button) === wanted) {
+      button.dataset.busy = "0";
+      button.classList.remove("busy");
+    }
   }
 }
 

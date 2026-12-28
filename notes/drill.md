@@ -186,3 +186,38 @@ Not ported: Xerra's three ways of asking a due card, Weak spots, retiring a
 card, the Daily Review size setting, queued-first seed cards. Checked by
 `tools/checks/review.js` (ladder, the ten, the strip, a session, the flame,
 done for today, the backup), against the fake Azure and microphone.
+
+## The Record button, silent goes, and sounds that follow you (v49)
+
+Xerra's December 2026 code review (its v189) found bugs in code this app
+shares. The ones that were here too, and what was done:
+
+- **The Record button went out while still recording** if the card was
+  repainted mid-take (the last go's score landing, or the model's voice). The
+  button and its line are now looked up each time they are written to
+  (`paintRecord`), and `renderDrill` paints them from the recorder.
+- **A go the phone couldn't store hung on "Working on it…"**. It is now shown,
+  scored and filed, and a toast says the audio wasn't kept. A write the
+  browser *aborts* with no error is caught too (`idbPut`'s `onabort`).
+- **A go Azure heard nothing in counted as a good one**. It is still filed,
+  marked `scoringFailed`, but no longer moves level two, Review or the day's ten.
+  A go that couldn't be scored for any other reason (no key, no signal) counts
+  as before.
+  "Heard nothing" is kept by recording (`scoring.heardNothing`), not in one
+  flag: with two goes being scored at once, one read the other's answer.
+- **A card missed in Review could vanish for three days**: Retry, then SKIP,
+  put it aside. Not if it has had a go today.
+- **Listen carried on after you left the page.** `soundTicket` in `core.js`: a
+  sound asked for on one page is dropped if you have moved on or stopped it
+  before it arrives. `Player.playToken` does the same while a clip is being
+  levelled (`audio.js`, still identical in the three sister apps).
+- **"No sound came out" for a voice you had cut off**: `browserSpeech.stop()`
+  now cancels that warning too, and an error the phone sends a voice because
+  it was cut off is no longer taken for silence.
+- **Save and practise now with only the English** threw you off the page with
+  "Nothing to practise yet". Now nothing is saved, what is typed stays, and it
+  says what is missing (or to keep just the English with the other button).
+
+Not here: Xerra's chat, reader, books and Castells bugs (no such pages), the
+one-tap delete of a card (deletes already ask twice) and the empty drill with no way out
+(an empty lesson already goes back to the path). `tools/checks/drill-fixes.js`.

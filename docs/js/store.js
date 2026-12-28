@@ -204,6 +204,7 @@ async function idbPut(store, key, value) {
     tx.objectStore(store).put(value, key);
     tx.oncomplete = resolve;
     tx.onerror = () => reject(tx.error);
+    tx.onabort = () => reject(tx.error ?? new DOMException("The write was stopped.", "AbortError"));
   });
 }
 
@@ -477,6 +478,12 @@ export function attemptScore(attempt) {
   const heard = (attempt?.words ?? []).some((w) => w.errorType !== "Omission" && w.errorType !== "Insertion");
   if (typeof melody !== "number" || !heard) return words;
   return Math.max(0, words - MELODY_WEIGHT * Math.max(0, MELODY_FREE - melody));
+}
+
+/** True when Azure ran and heard no speech. A go that could not be scored for
+    any other reason (no key, no signal) is not marked and still counts as said. */
+export function attemptScoringFailed(attempt) {
+  return Boolean(attempt?.scoringFailed);
 }
 
 export function uid() {
@@ -765,10 +772,11 @@ export const library = {
 
   /* Attempts that counted. A scored attempt counts if it passed; an unscored
      one counts on its own, because with no Azure key there is no score to
-     judge it by and a card would otherwise never leave level one. */
+     judge it by and a card would otherwise never leave level one. A go Azure
+     heard nothing in was not said, so it never counts. */
   goodAttempts(phraseID) {
     return this.attemptsFor(phraseID).filter(
-      (a) => attemptScore(a) == null || attemptScore(a) >= RECALL_PASS
+      (a) => !attemptScoringFailed(a) && (attemptScore(a) == null || attemptScore(a) >= RECALL_PASS)
     ).length;
   },
 
@@ -811,7 +819,7 @@ export const library = {
      A phrase never attempted has no review — it is new, and the path is
      where new cards are met. Nothing here demotes level two. */
   reviewOf(phraseID) {
-    const attempts = [...this.attemptsFor(phraseID)].sort(
+    const attempts = this.attemptsFor(phraseID).filter((a) => !attemptScoringFailed(a)).sort(
       (a, b) => new Date(a.recordedAt).getTime() - new Date(b.recordedAt).getTime()
     );
     if (!attempts.length) return null;
@@ -877,7 +885,7 @@ export const library = {
       .filter(({ review }) => review && review.last < midnight.getTime())
       .sort((a, b) => a.review.dueAt - b.review.dueAt)
       .map(({ phrase }) => phrase);
-    const fresh = open.filter((p) => !this.attemptsFor(p.id).length && !String(p.lessonId ?? "").startsWith("pasado"));
+    const fresh = open.filter((p) => this.attemptsFor(p.id).every(attemptScoringFailed) && !String(p.lessonId ?? "").startsWith("pasado"));
     return [...session, ...met, ...fresh].slice(0, cap);
   },
 
@@ -905,6 +913,15 @@ export const library = {
     return Boolean(day && day > today);
   },
 
+  /** Has this card had a go today? One that has is not put aside when it is
+      shown again: its own result already says when it is due. */
+  saidToday(phraseID, now = Date.now()) {
+    const today = localDay(new Date(now));
+    return this.attempts.some(
+      (a) => a.phraseID === phraseID && !attemptScoringFailed(a) && localDay(new Date(a.recordedAt)) === today
+    );
+  },
+
   setAside(phraseIDs, days = REVIEW_ASIDE_DAYS) {
     const until = dayPlus(localDay(), days);
     for (const id of phraseIDs) this.aside[id] = until;
@@ -921,7 +938,8 @@ export const library = {
     const asideToday = dayPlus(today, REVIEW_ASIDE_DAYS);
     const done = new Set();
     for (const a of this.attempts) {
-      if (a.review && localDay(new Date(a.recordedAt)) === today) done.add(a.phraseID);
+      // A go Azure heard nothing in was not said, so it is not one of the ten.
+      if (a.review && !attemptScoringFailed(a) && localDay(new Date(a.recordedAt)) === today) done.add(a.phraseID);
     }
     for (const [id, day] of Object.entries(this.aside)) if (day === asideToday) done.add(id);
     return done.size;
