@@ -1,7 +1,7 @@
 // Settings, the version panel and the storage line.
 
 import { COURSE_LANGUAGE, LESSONS } from "./content.js";
-import { library, settings, progress, audioStore, VOICES, RECALL_AFTER, azureVoiceFor, isElevenVoice, RestoreFailed } from "./store.js";
+import { library, settings, progress, audioStore, VOICES, RECALL_AFTER, ATTEMPTS_KEEP, azureVoiceFor, isElevenVoice, RestoreFailed } from "./store.js";
 import { speech } from "./speech.js";
 import { VERSION } from "./version.js";
 import { setupProgress } from "./setup.js";
@@ -91,7 +91,8 @@ export function renderSettings() {
           library.customPhrases.length === 1 ? "" : "s"
         } ·
         ${library.favourites.length} favourite${library.favourites.length === 1 ? "" : "s"} ·
-        ${library.attempts.length} recordings. iOS can clear a web app's storage if it
+        ${library.attempts.length} recordings. The newest ${ATTEMPTS_KEEP} goes at each phrase
+        are kept; older ones are cleared the next day and still count. iOS can clear a web app's storage if it
         goes unused for a long time, so export once in a while.
       </p>
     </div>

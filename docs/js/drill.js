@@ -136,7 +136,7 @@ export async function deletePhrase(phrase) {
   stopEverything();
   const drilling = state.stage === "drill" && Boolean(state.lesson);
   const queued = Boolean(state.lesson?.queue.some((p) => p.id === phrase.id));
-  await library.removePhrase(phrase.id);
+  if (!(await library.removePhrase(phrase.id))) return; // Said by the save that failed.
   const carryOn = dropFromQueue(phrase.id);
   closeSheet();
   toast("Card deleted.");

@@ -91,7 +91,7 @@ export function renderQuick() {
       startPractice(at > 0 ? [...queue.slice(at), ...queue.slice(0, at)] : queue);
     });
     box.querySelector("[data-quick-drop]").addEventListener("click", async () => {
-      await library.removePhrase(phrase.id);
+      if (!(await library.removePhrase(phrase.id))) return; // Said by the save that failed.
       state.quick = null;
       paintAnswer();
       paintRecent();

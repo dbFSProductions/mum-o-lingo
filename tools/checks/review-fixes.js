@@ -78,7 +78,7 @@ const { ok, done } = tally("review-fixes");
     const key = keyOf();
     const filler = "x".repeat(1000);
     const attempts = Array.from({ length: 4800 }, (_, i) => ({ id: `ia-${i}`, phraseID: "imp-1", note: filler }));
-    const aboutMe = Array.from({ length: 3000 }, () => ({ role: "learner", text: filler }));
+    const aboutMe = Array.from({ length: 6000 }, () => ({ role: "learner", text: filler }));
     let thrown = null;
     try {
       library.importJSON({ customPhrases: [{ id: "imp-1", text: "Hola", translation: "Hello" }], attempts, aboutMe });
