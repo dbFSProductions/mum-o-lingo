@@ -185,7 +185,9 @@ export function renderPhrases() {
 
 export function showPhrase(phrase) {
   const attempts = library.attemptsFor(phrase.id);
-  const scores = [...attempts].reverse().map(attemptScore).filter((score) => score != null);
+  // The first score may belong to a go that has since been let go.
+  const past = library.past[phrase.id];
+  const scores = [past?.first, ...[...attempts].reverse().map(attemptScore)].filter((score) => score != null);
 
   // A running read on the attempts, so the list says something rather than
   // just listing dates.
@@ -277,6 +279,13 @@ export function showPhrase(phrase) {
               )
               .join("")}</div>`
          : `<p class="tiny muted">No attempts yet.</p>`
+     }
+     ${
+       past?.n
+         ? `<p class="tiny muted" id="p-past" style="margin:12px 0 0">${past.n} older ${
+             past.n === 1 ? "go" : "goes"
+           } cleared to save space. ${past.n === 1 ? "It still counts" : "They still count"} towards this phrase's level.</p>`
+         : ""
      }
      ${
        library.isCourse(phrase.id)

@@ -44,7 +44,7 @@ const { ok, done } = tally("codex-review");
       formatOnly: refused({ format: 1, customPhrases: [] }),
     };
   }, STORE);
-  ok(tags.app === STORE && tags.format === 1, `a backup names its app (${tags.app}, format ${tags.format})`);
+  ok(tags.app === STORE && tags.format === 2, `a backup names its app (${tags.app}, format ${tags.format})`);
   ok(tags.ownOk, "and this app's own backup reads back");
   ok(/not (Deb|Mum|Dad)-o-lingo/.test(tags.sister || ""), `a sister app's backup is refused: ${tags.sister}`);
   ok(/fin·o·lingo/.test(tags.xerra || "") && /fin·o·lingo/.test(tags.xerraUntagged || ""), `fin·o·lingo's, tagged or not, too: ${tags.xerraUntagged}`);

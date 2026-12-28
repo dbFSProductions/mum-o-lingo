@@ -237,6 +237,8 @@ dependency); `run.sh` sets `NODE_PATH` to the global npm root.
 - `codex-review.js`: Codex's review of that port — a backup names its app and
   a sister app's is refused, a take finished after Skip stays with its card,
   and the offline download never reaches ElevenLabs as its rest runs out.
+- `history-limit.js`: five goes a phrase, with the same level and Review as
+  the whole history gives; a full phone rescued; refused deletes and restores.
 - `take-order.js`: an older take finishing late leaves the newer on screen.
 - `ui-refresh.js`: dark-mode lettering measured, the festive look starting and
   ending with the app left open, its ribbon, and nothing scrolling sideways.
@@ -303,7 +305,7 @@ state below changed, update this one.
 
 ## State
 
-- **v49 / `mumolingo-v49`** — `js/version.js` first, `sw.js` second.
+- **v50 / `mumolingo-v50`** — `js/version.js` first, `sw.js` second.
 - Home is a red "Finish setting up" bar until Setup is done, the Review
   strip, the Match strip, then five tiles: Practice, Words, Quick, Build, and All Phrases across the foot; plus
   the streak and the cog.
@@ -386,3 +388,7 @@ state below changed, update this one.
   recorder, a go Azure heard nothing in no longer counts (`scoringFailed`),
   sound asked for on a page you have left is dropped (`soundTicket`).
   `notes/drill.md`.
+- v50: the newest five goes of each phrase are kept, older ones folded into
+  `library.past` so levels and Review don't change; a delete or a
+  restore the phone refuses changes nothing (backup format 2). From Xerra's
+  v190. `notes/project.md`.
