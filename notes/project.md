@@ -329,3 +329,22 @@ save would have put it over the library.
 **Backups are format 2**, since an older app would drop `past` and the levels
 with it. Older files are still read. Xerra's other backup fix, keeping decks
 newer than the file, isn't needed: the course here is code, not saved data.
+
+## v51 — leftover recordings are cleared after thirty days
+
+From Xerra's v191. `clearPurgedAudio` deletes the recordings of goes the app let go, so it only
+knows the ones it had listed. Two kinds stayed for good, unseen: a go recorded
+while the phone was too full to save it (the audio is written first), and a go
+missing from a backup that was then restored. `library.sweepRecordings` runs
+once at start and looks for recordings no go points at. dbFS agreed to it on
+28 December 2026.
+
+**It notes them first (`leftoverAudio`, id to date) and deletes one only when it
+has had no go for `LEFTOVER_DAYS`.** The first version deleted at once, and did
+nothing if the history was missing or unreadable. Claude's review showed that
+held for one opening: the next go writes a list of one, every older recording
+then looks like a leftover, and the backup restored afterwards has no audio left
+to go with it. Waiting covers that, restoring the wrong backup and then the
+right one, a go another tab holds but hasn't saved, and a go still being saved.
+The list isn't in the backup. Lost with the rest, it only starts the thirty
+days again.

@@ -114,6 +114,7 @@ progress.load();
 aboutMe.load();
 matchTally.load();
 buildTally.load();
+library.sweepRecordings();
 state.showTranslation = settings.showTranslationUpFront;
 
 /* Mum-o-lingo opens on Setup until the keys are in (from Dad-o-lingo), so
